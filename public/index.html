@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Yönetimi</title>
+</head>
+<body>
+  <h1>Test Yönetimi Uygulaması</h1>
+  <p>Projelerin gereksinimlerini, testlerini ve sonuçlarını takip et.</p>
+
+  <h2>Yeni proje</h2>
+
+  <form id="project-form">
+    <p>
+      <label for="project-name">Proje adı</label><br>
+      <input
+        id="project-name"
+        name="name"
+        type="text"
+        maxlength="100"
+        required
+      >
+    </p>
+
+    <p>
+      <label for="project-description">Açıklama</label><br>
+      <textarea
+        id="project-description"
+        name="description"
+        rows="3"
+        maxlength="1000"
+      ></textarea>
+    </p>
+
+    <button type="submit">Proje ekle</button>
+  </form>
+
+  <h2>Projeler</h2>
+  <p id="empty-message">Henüz proje eklenmedi.</p>
+  <ul id="project-list"></ul>
+
+  <script>
+  const form = document.querySelector("#project-form");
+  const nameInput = document.querySelector("#project-name");
+  const descriptionInput = document.querySelector("#project-description");
+  const projectList = document.querySelector("#project-list");
+  const emptyMessage = document.querySelector("#empty-message");
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  function showProject(project) {
+    const item = document.createElement("li");
+    const title = document.createElement("h3");
+    const details = document.createElement("p");
+
+    title.textContent = project.name;
+    details.textContent = project.description || "Açıklama eklenmedi.";
+
+    item.append(title, details);
+    projectList.append(item);
+    emptyMessage.hidden = true;
+  }
+
+  async function loadProjects() {
+    submitButton.disabled = true;
+    emptyMessage.textContent = "Projeler yükleniyor…";
+
+    try {
+      const response = await fetch("/api/projects");
+
+      if (!response.ok) {
+        throw new Error("Projeler yüklenemedi. Sayfayı yenileyerek tekrar dene.");
+      }
+
+      const projects = await response.json();
+
+      projectList.replaceChildren();
+      emptyMessage.textContent = "Henüz proje eklenmedi.";
+      emptyMessage.hidden = projects.length > 0;
+
+      projects.forEach(showProject);
+      submitButton.disabled = false;
+    } catch (error) {
+      emptyMessage.textContent = error.message;
+      emptyMessage.hidden = false;
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = nameInput.value.trim();
+    const description = descriptionInput.value.trim();
+
+    if (!name) {
+      nameInput.setCustomValidity("Lütfen bir proje adı yaz.");
+      nameInput.reportValidity();
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Kaydediliyor…";
+
+    try {
+      const response = await fetch("/api/projects", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, description }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Proje kaydedilemedi.");
+      }
+
+      showProject(result);
+      form.reset();
+      nameInput.focus();
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Proje ekle";
+    }
+  });
+
+  nameInput.addEventListener("input", () => {
+    nameInput.setCustomValidity("");
+  });
+
+  loadProjects();
+</script>
+</body>
+</html>
