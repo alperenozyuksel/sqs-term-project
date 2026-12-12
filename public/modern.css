@@ -1544,38 +1544,8 @@ body:has(.map-wide) {
   margin-right: 10px;
   cursor: pointer;
 }
-.proof small,
-#proposal small {
+.proof small {
   display: block;
   color: #616981;
   font-size: 13px;
-}
-.suggest-button {
-  background: #f2f0ff;
-  color: #473ec4;
-  border-color: #dcd7fe;
-}
-#proposal {
-  width: min(640px, 94vw);
-  max-height: 86dvh;
-  overflow: auto;
-  padding: 24px;
-  overflow-wrap: anywhere;
-}
-#proposal p,
-#proposal label,
-#proposal li,
-#proposal .actions,
-.saved-summary p {
-  margin-top: 14px;
-}
-#proposal ol {
-  padding-left: 22px;
-}
-#proposal [role='alert'] {
-  color: #a52640;
-}
-.saved-summary p {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }

@@ -36,18 +36,9 @@ Docker build ve çalıştırma için kullanıcı onayı alınmalıdır. Containe
 7. **Sprint panosu** değişikliği gösterir. Diğer pencereler yaklaşık iki saniyede yenilenir.
 8. Çalıştırmayı tamamlayarak geçmişi kilitleyin. Yeniden test, ayrı kayıt oluşturur. Geçmişte iki çalıştırmayı karşılaştırabilirsiniz.
 
-## Kanıtlar ve öneriler
+## Test kanıtları
 
 Açık çalıştırmada QA veya yönetici, her adım için en fazla üç PNG, JPEG, PDF veya UTF-8 TXT dosyası seçebilir. Dosya başına sınır 5 MiB. Seçimle yükleme başlar. Dosya adı, türü, imzası ve boyutu denetlenir. Bu kontrol antivirüs taraması değildir. İçerik PostgreSQL run_evidence tablosuna kaydedilir. Proje üyeleri ve yönetici kanıtı çalıştırma ayrıntısından indirir. Tamamlanan çalıştırmalara ek yapılamaz.
-
-- Gereksinim kartı → Test öner (QA): taslağı reddedin veya düzenleyip test olarak kaydedin.
-- Gereksinim kartı → Öncelik öner (iş analisti): gerekçeyi okuyup kabul edin veya reddedin.
-- Sprint kartı → Sprint özeti (PM): özeti düzenleyip kaydedin veya reddedin. Bu, onay anındaki özettir. Sonraki değişikliklerde yenisini oluşturun.
-- Yönetici üç işlemi de yapabilir. Öneri oluşturmak proje kayıtlarını değiştirmez.
-
-AI için sunucuda VK_LLM_BASE_URL (sağlayıcının API kökü, gerekiyorsa /v1 dahil), VK_LLM_MODEL ve VK_LLM_API_KEY tanımlayıp sunucuyu yeniden başlatın. Anahtarı Git'e veya sohbete koymayın. Sunucu API köküne /chat/completions ekler. Sağlayıcı Bearer kimlik doğrulamasını ve Chat Completions JSON biçimini desteklemelidir. HTTPS gerekir, yerel testte localhost HTTP desteklenir. Kullanıcı başına 15 dakikada 25 AI isteği sınırı vardır.
-
-AI isteği yalnızca kullanıcı öneri istediğinde yapılır. Test ve öncelik için gereksinimin kodu, başlığı, kabul kriterleri ve epic önceliği gider. Özet için sprint adı, hedefi, durum sayıları ve ilk 12 başarısız gereksinimin kod ve başlıkları gider. Dosyalar, hesap bilgileri ve QA gözlemleri gönderilmez. Üç ayardan biri eksikse ağ çağrısı yapmayan yerel şablonlar kullanılır. Şablonlar AI modeli değildir.
 
 ## Durum kuralları
 
@@ -93,7 +84,7 @@ GitHub Actions iş akışı aynı kontrolleri ve Docker build'i çalıştırır.
 
 VibeHub bağlantısı/yayını yapılmadı. Ders teslimi için VibeHub veritabanı, PUBLIC_ORIGIN, sağlık kontrolleri, kaynak sınırları, platform güvenlik taraması ve canlı sunum ayrıca tamamlanmalıdır.
 
-Giriş sistemi ve proje bazında roller eklendi. Adım kanıtları ve onaylı öneri akışları eklendi. Bu yerel hesap sistemi, VibeHub SSO entegrasyonu değildir.
+Giriş sistemi ve proje bazında roller eklendi. Test adımlarına dosya eklenebilir. Bu yerel hesap sistemi, VibeHub SSO entegrasyonu değildir.
 
 ## İlk giriş ve ekip
 

@@ -57,7 +57,6 @@ const tables = {
   sprints: {
     table: 'sprints',
     fields: {
-      summary: f('summary', "TEXT NOT NULL DEFAULT ''"),
       projectId: project,
       name: f('name', 'VARCHAR(100) NOT NULL'),
       goal: f('goal', "TEXT NOT NULL DEFAULT ''"),
@@ -132,9 +131,6 @@ export async function initialize() {
     }
     await authSchema(client);
     if (meta.schema_version < 2) {
-      await client.query(
-        "ALTER TABLE sprints ADD COLUMN IF NOT EXISTS summary TEXT NOT NULL DEFAULT ''",
-      );
       await evidenceSchema(client);
       await client.query('UPDATE app_meta SET schema_version=2 WHERE id=1');
     }

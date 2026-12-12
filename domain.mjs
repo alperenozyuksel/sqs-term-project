@@ -221,7 +221,7 @@ export function applyAction(original, action, input = {}) {
       s.runs.some((x) => x.sprintId === old?.id && x.state === 'running')
     )
       fail('Önce devam eden test çalıştırmalarını tamamlayın.');
-    entity = old || { id: id(), projectId, summary: '' };
+    entity = old || { id: id(), projectId };
     Object.assign(entity, {
       name: text(input.name, 'Sprint adı', 100),
       goal: optional(input.goal),
@@ -232,11 +232,6 @@ export function applyAction(original, action, input = {}) {
     });
     if (!old) s.sprints.push(entity);
     message = `Sprint kaydedildi: ${entity.name}`;
-  } else if (action === 'sprint.summary') {
-    entity = existing('sprints');
-    projectActive(s, entity.projectId);
-    entity.summary = text(input.summary, 'Sprint özeti', 1500);
-    message = 'Sprint özeti kaydedildi: ' + entity.name;
   } else if (action === 'run.start') {
     const t = get(s, 'tests', input.testId),
       r = get(s, 'requirements', t.requirementId);

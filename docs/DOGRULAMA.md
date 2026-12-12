@@ -27,3 +27,7 @@ Kod değiştikçe bu doğrulama sonuçları yeniden değerlendirilmelidir.
 ## 12 Aralık 2026 — Ek özellikler
 
 25 birim testi, 55 PostgreSQL entegrasyon kontrolü, sözdizimi ve temel kaynak taraması geçti. Geçici şemada tarayıcıyla PNG yükleme, indirme, gözlemin korunması, geçmiş, test taslağı düzenleme, öncelik reddi ve kabulü, sprint özeti düzenleme doğrulandı. Sahte model sunucusuyla üç yanıt türü ve bozuk yanıt reddi sınandı. Canlı AI bağlantısı doğrulanmadı.
+
+## 12 Aralık 2026 — Öneriler kaldırıldıktan sonra
+
+Önerilere özgü dokuz kontrol çıkarıldı. Kalan 25 birim testi ve 46 entegrasyon kontrolü geçti. Oturum açıkken eski öneri adresinin 404 verdiği, öneri düğmelerinin kaldırıldığı ve manuel test oluşturma ile çalıştırma formlarının açıldığı doğrulandı.

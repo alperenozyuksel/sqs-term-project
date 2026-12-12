@@ -27,3 +27,7 @@ Bu günlük AI katkısını kaydeder; öğrencinin kodu incelediği veya bütün
 Codex ile yerel kütüphane demo verileri, sprint ve epic dalları, durum sayaçları ve kart işlemleri eklendi. İlk tam ekran tasarımında Daralt düğmesi panelin dışında kaldı. Tarayıcı testi bunu yakaladı ve düğmeler ağacın araç çubuğuna taşındı.
 
 Codex ile test adımı kanıtları, dosya denetimi, kalıcı PostgreSQL depolaması ve üç öneri akışı geliştirildi. Öneriler açık onayla kaydedilir. AI sağlayıcısı yerine entegrasyon testlerinde geçici yerel HTTP sunucusu kullanıldı. Gerçek modelin çıktı kalitesi doğrulanmadı.
+
+## 12 Aralık 2026 — Önerilerin kaldırılması
+
+Kullanıcının isteğiyle Codex, model bağlantısını, yerel öneri şablonlarını, test taslağı, öncelik önerisi ve sprint özeti akışlarını kaldırdı. Manuel testler, öncelik seçimi ve dosya kanıtları korundu. Önceki sürümde kaydedilmiş veriler silinmedi.

@@ -322,11 +322,8 @@ function dashboard() {
       'Canlı kalite görünümü',
       sprint()?.name || 'İlk sprintini oluştur',
       sprint()?.goal || 'Gereksinimleri bir sprinte ekleyerek kalite durumlarını takip et.',
-      suggestionButtons(sprintId, true) + btn('Test çalıştır', 'new-run', '', 'primary'),
+      btn('Test çalıştır', 'new-run', '', 'primary'),
     ) +
-    (sprint()?.summary
-      ? `<section class="panel saved-summary"><h2>Kaydedilen sprint özeti</h2><p>${esc(sprint().summary)}</p></section>`
-      : '') +
     `<div class="toolbar">${sprintSelect()}<span class="role">PM · İş analisti · QA</span></div>` +
     `<div class="metrics"><div class="metric"><span>Sprint kapsamı</span><strong>${rows.length}</strong><small>Gereksinim</small></div><div class="metric"><span>Doğrulanan</span><strong class="good">${passed}</strong><small>Bütün güncel testleri başarılı</small></div><div class="metric"><span>Başarısız</span><strong class="bad">${failed}</strong><small>En az bir başarısız test</small></div><div class="metric"><span>Test bekleyen</span><strong>${rows.length - passed - failed}</strong><small>Henüz doğrulanmamış gereksinim</small></div></div><div class="progress-text"><span>Gereksinim doğrulama oranı</span><span>${rows.length ? Math.round((passed / rows.length) * 100) : 0}%</span></div><div class="progress"><div id="board-progress"></div></div><div class="board">${[
       'waiting',
@@ -411,8 +408,7 @@ function requirement() {
       r.title,
       'Tanım, bağlı testler ve çalıştırma sonuçları aynı kayıtta.',
       btn('Düzenle', 'edit-requirement', r.id) +
-        btn('Test ekle', 'new-test-for', r.id, 'primary') +
-        suggestionButtons(r.id),
+        btn('Test ekle', 'new-test-for', r.id, 'primary'),
     ) +
     `<div class="split"><section class="panel"><h2>Kabul kriterleri</h2><dl class="detail-list"><div><dt>Açıklama</dt><dd>${esc(r.description || '—')}</dd></div><div><dt>Kabul koşulları</dt><dd>${esc(r.criteria)}</dd></div></dl><div class="chips"><span>Tanım sürümü: ${r.version}</span><span>Öncelik: ${statusText[r.priority]}</span></div></section><section class="panel"><h2>İzlenebilirlik</h2><dl class="detail-list"><div><dt>Proje</dt><dd>${esc(project().name)}</dd></div><div><dt>Epic</dt><dd>${esc(find('epics', r.epicId)?.title)}</dd></div><div><dt>Seçili sprint</dt><dd>${esc(sprint()?.name || 'Yok')} · ${sprint()?.requirementIds.includes(r.id) ? badge(reqStatus(r.id)) : 'Kapsam dışında'}</dd></div></dl></section></div><section class="panel"><div class="panel-heading"><h2>Bağlı test senaryoları</h2></div>${testTable(ts)}</section><section class="panel"><h2>Bu gereksinimin çalıştırma geçmişi</h2>${runTable(
       owned('runs')
@@ -513,98 +509,6 @@ async function uploadProof(input) {
   } finally {
     controls.forEach((el) => (el.disabled = false));
     uploading = false;
-  }
-}
-function suggestionButtons(id, summary = false) {
-  if (project()?.archived) return '';
-  const items = summary
-    ? [['summary', 'sprint.summary', 'Sprint özeti']]
-    : [
-        ['test', 'test.save', 'Test öner'],
-        ['priority', 'requirement.save', 'Öncelik öner'],
-      ];
-  return items
-    .filter(([, action]) => can(action))
-    .map(([kind, , label]) =>
-      btn(
-        (state.aiConfigured ? '✦ AI · ' : 'Şablon · ') + label,
-        'suggest-' + kind,
-        id,
-        'suggest-button',
-      ),
-    )
-    .join('');
-}
-let proposal;
-async function propose(kind, id) {
-  const dialog = $('proposal');
-  const titles = {
-    summary: 'Sprint özeti',
-    priority: 'Öncelik önerisi',
-    test: 'Test senaryosu önerisi',
-  };
-  const source = state.aiConfigured ? 'ai' : 'local';
-  const title = `<h2 id="proposal-title">${titles[kind]}</h2><p class="help">${source === 'ai' ? 'AI önerisi · Kaydetmeden önce kontrol et.' : 'Yerel şablon · AI bağlantısı yapılandırılmadı. Bu taslak kurallarla üretildi.'}</p>`;
-  const current = { kind, id, revision: state.revision };
-  proposal = current;
-  dialog.innerHTML =
-    title + '<p role="status">Taslak hazırlanıyor…</p>' + btn('Vazgeç', 'reject-suggestion');
-  dialog.showModal();
-  try {
-    const result = await api('/api/suggest', {
-      method: 'POST',
-      body: JSON.stringify({ ...current, source }),
-    });
-    if (proposal !== current || !dialog.open) return;
-    const v = result.value;
-    current.value = v;
-    let preview;
-    if (kind === 'test')
-      preview = `<h3>${esc(v.title)}</h3><p>${esc(v.precondition)}</p><ol>${v.steps.map((s) => `<li>${esc(s.action)}<small>Beklenen · ${esc(s.expected)}</small></li>`).join('')}</ol>`;
-    if (kind === 'priority')
-      preview = `<p>Mevcut ${badge(find('requirements', id).priority)} → Önerilen ${badge(v.priority)}</p><p>${esc(v.reason)}</p>`;
-    if (kind === 'summary')
-      preview = `<label>Özeti düzenle<textarea id="summary-text" maxlength="1500" rows="7">${esc(v.summary)}</textarea></label>${find('sprints', id).summary ? '<p>Kaydedince önceki özet değişecek.</p>' : ''}`;
-    dialog.innerHTML =
-      title +
-      preview +
-      '<p role="alert"></p><div class="actions">' +
-      btn('Reddet', 'reject-suggestion') +
-      btn(
-        kind === 'test' ? 'Kabul et ve düzenle' : 'Kabul et ve kaydet',
-        'accept-suggestion',
-        '',
-        'primary',
-      ) +
-      '</div>';
-  } catch (error) {
-    if (proposal === current)
-      dialog.innerHTML =
-        title +
-        '<p role="alert">' +
-        esc(error.message) +
-        '</p>' +
-        btn('Kapat', 'reject-suggestion');
-  }
-}
-async function acceptProposal(button) {
-  const { kind, id, value, revision } = proposal;
-  button.disabled = true;
-  try {
-    if (revision !== state.revision) throw Error('Veriler değişti. Öneriyi yeniden oluşturun.');
-    if (kind === 'test') {
-      $('proposal').close();
-      openEditor('test', null, { requirementId: id, draft: value });
-      return;
-    }
-    if (kind === 'priority')
-      await act('requirement.save', { ...find('requirements', id), priority: value.priority });
-    else await act('sprint.summary', { id, summary: $('summary-text').value });
-    $('proposal').close();
-    render();
-  } catch (error) {
-    $('proposal').querySelector('[role=alert]').textContent = error.message;
-    button.disabled = false;
   }
 }
 function runView() {
@@ -886,7 +790,6 @@ function mapDetail(kind, id, scopeId) {
     actions.push(btn('Gereksinimi aç', 'open-req', id, 'primary'));
     if (writable)
       actions.push(btn('Test ekle', 'new-test-for', id), btn('Düzenle', 'edit-requirement', id));
-    actions.push(suggestionButtons(id));
     body = `<h3>Kabul kriterleri</h3><p>${esc(item.criteria)}</p><h3>Bağlı sprintler</h3><div class="actions">${scope([id]) || 'Bağlı sprint yok'}</div>`;
   } else {
     const past = owned('runs')
@@ -977,7 +880,7 @@ function coverage() {
       )
       .join(
         '',
-      )}</section><section class="panel"><h2>Durum hesaplama kuralları</h2><div class="detail-list" style="margin-top:15px"><p>Her sprintte, test ve gereksinimin güncel sürümüne ait en son çalıştırma esas alınır. Başarısız bir adım anında başarısızlık üretir. Bütün adımlar başarılıysa sonuç anında başarılı olur; Tamamla düğmesi kaydı değişikliğe kapatır.</p><p>Testi olmayan gereksinim doğrulanmış sayılmaz. Test veya kabul kriteri değişince eski kayıtlar korunur; yeni tanım için tekrar test gerekir.</p><p>Tamamlanan sprintin kapsamını değiştirmek veya yeniden test yapmak için sprinti Aktif olarak yeniden açabilirsin. Silme yerine arşivleme kullanılır.</p></div></section><section class="panel"><h2>Teknik durum ve isteğe bağlı özellikler</h2><div class="coverage-row"><strong>Uygulamada hazır</strong><div>PostgreSQL kalıcılığı; sunucuda durum hesabı; birim testleri; sağlık adresleri; güvenlik kontrolü; CI iş akışı; Dockerfile; README ve AI kullanım günlüğü.</div></div><div class="coverage-row"><strong>VibeHub kullanılmadı</strong><div>Yerel geliştirme tamamlandıktan sonra VibeHub veritabanı bağlantısı, kaynak sınırları ve yayın ayrıca yapılandırılmalıdır. Bu ekran buluta dağıtım yapıldığını belirtmez.</div></div><div class="coverage-row"><strong>İsteğe bağlılar</strong><div>Kullanıcı girişi, proje bazında PM / iş analisti / QA yetkileri ve kullanıcı yönetimi hazırdır. Açık test adımlarına kanıt ekleyebilirsin. Gereksinimde test ve öncelik, sprint panosunda özet önerisi bulunur. ${state.aiConfigured ? "AI bağlantısı yapılandırılmış." : "AI bağlantısı yok. Yerel şablonlar etkin."}</div></div></section>`
+      )}</section><section class="panel"><h2>Durum hesaplama kuralları</h2><div class="detail-list" style="margin-top:15px"><p>Her sprintte, test ve gereksinimin güncel sürümüne ait en son çalıştırma esas alınır. Başarısız bir adım anında başarısızlık üretir. Bütün adımlar başarılıysa sonuç anında başarılı olur; Tamamla düğmesi kaydı değişikliğe kapatır.</p><p>Testi olmayan gereksinim doğrulanmış sayılmaz. Test veya kabul kriteri değişince eski kayıtlar korunur; yeni tanım için tekrar test gerekir.</p><p>Tamamlanan sprintin kapsamını değiştirmek veya yeniden test yapmak için sprinti Aktif olarak yeniden açabilirsin. Silme yerine arşivleme kullanılır.</p></div></section><section class="panel"><h2>Teknik durum ve isteğe bağlı özellikler</h2><div class="coverage-row"><strong>Uygulamada hazır</strong><div>PostgreSQL kalıcılığı; sunucuda durum hesabı; birim testleri; sağlık adresleri; güvenlik kontrolü; CI iş akışı; Dockerfile; README ve AI kullanım günlüğü.</div></div><div class="coverage-row"><strong>VibeHub kullanılmadı</strong><div>Yerel geliştirme tamamlandıktan sonra VibeHub veritabanı bağlantısı, kaynak sınırları ve yayın ayrıca yapılandırılmalıdır. Bu ekran buluta dağıtım yapıldığını belirtmez.</div></div><div class="coverage-row"><strong>İsteğe bağlılar</strong><div>Kullanıcı girişi, proje bazında PM / iş analisti / QA yetkileri ve kullanıcı yönetimi hazırdır. Açık test adımlarına kanıt ekleyebilirsin.</div></div></section>`
   );
 }
 const field = (label, name, value = '', type = 'text', max = 160) =>
@@ -1027,7 +930,7 @@ function openEditor(kind, key = null, extra = {}) {
     test: 'tests',
     sprint: 'sprints',
   };
-  const x = key ? find(plurals[kind], key) : extra.draft || {};
+  const x = key ? find(plurals[kind], key) : {};
   let body = '';
   $('dialog-title').textContent = `${names[kind]} ${key ? 'düzenle' : 'oluştur'}`;
   $('form-error').textContent = '';
@@ -1224,9 +1127,6 @@ document.addEventListener('click', async (e) => {
       b.textContent = mapWide ? '↙ Küçült' : '⛶ Tam ekran';
       return;
     }
-    if (a?.startsWith('suggest-')) return propose(a.slice(8), k);
-    if (a === 'reject-suggestion') return $('proposal').close();
-    if (a === 'accept-suggestion') return acceptProposal(b);
     if (a === 'tree-mode') {
       treeMode = k;
       render();
@@ -1460,7 +1360,6 @@ async function pollChanges() {
       if (
         $('dialog').open ||
         $('map-detail')?.open ||
-        $('proposal').open ||
         uploading ||
         page === 'run' ||
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)

@@ -1,5 +1,4 @@
 // Real PostgreSQL tests in a disposable, uniquely named schema.
-import http from 'node:http';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -9,25 +8,6 @@ const schema = 'sqs_test_' + Date.now();
 const port = Number(process.env.TEST_PORT || 4313);
 const base = `http://127.0.0.1:${port}`;
 const processes = [];
-let aiResponse;
-const mock = http.createServer(async (req, res) => {
-  const parts = [];
-  for await (const c of req) parts.push(c);
-  const input = JSON.parse(Buffer.concat(parts).toString());
-  if (
-    req.url !== '/v1/chat/completions' ||
-    input.model !== 'fixture' ||
-    !req.headers.authorization ||
-    input.messages[1].content.includes('No limit warning')
-  ) {
-    res.writeHead(400);
-    res.end();
-    return;
-  }
-  res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(aiResponse) } }] }));
-});
-mock.listen(0, '127.0.0.1');
-await once(mock, 'listening');
 let authCookie = '',
   csrf = '';
 const credentials = {
@@ -46,9 +26,6 @@ async function start(p) {
     cwd: new URL('..', import.meta.url),
     env: {
       ...process.env,
-      VK_LLM_BASE_URL: 'http://127.0.0.1:' + mock.address().port + '/v1',
-      VK_LLM_API_KEY: 'fixture',
-      VK_LLM_MODEL: 'fixture',
       DB_SCHEMA: schema,
       PORT: String(p),
       HOST: '127.0.0.1',
@@ -302,47 +279,6 @@ try {
     assert.equal(signed.status, 200);
     accounts[role] = { cookie: signed.cookie, csrf: signed.data.csrf, id: created.data.id, email };
   }
-  const aiRevision = (await state()).revision;
-  const requestDraft = (kind, session, source = 'ai') =>
-    post(
-      '/api/suggest',
-      { kind, id: kind === 'summary' ? sp : r, revision: aiRevision, source },
-      session,
-    );
-  for (const [kind, role, value] of [
-    [
-      'test',
-      'qa',
-      {
-        title: 'Loan limit',
-        precondition: '3 books',
-        steps: [{ action: 'Add', expected: 'Rejected' }],
-      },
-    ],
-    ['priority', 'ba', { priority: 'high', reason: 'Access risk' }],
-    ['summary', 'pm', { summary: 'Retest required' }],
-  ]) {
-    aiResponse = value;
-    const draft = await requestDraft(kind, accounts[role]);
-    check('AI provider draft ' + kind, () => assert.deepEqual(draft.data.value, value));
-    const local = await requestDraft(kind, accounts[role], 'local');
-    check('offline proposal ' + kind, () => assert.equal(local.data.source, 'local'));
-  }
-  aiResponse = { steps: [] };
-  const badDraft = await requestDraft('test', accounts.qa);
-  check('empty model output rejected', () => assert.equal(badDraft.status, 502));
-  const denied = await requestDraft('priority', accounts.qa);
-  check('role restrictions before model request', () => assert.equal(denied.status, 403));
-  assert.equal((await state()).revision, aiRevision);
-  const savedSummary = await userAction(accounts.pm, 'sprint.summary', {
-    id: sp,
-    summary: 'Retest required',
-  });
-  assert.equal(savedSummary.status, 200);
-  const summaryState = await state();
-  check('approved summary persists', () =>
-    assert.equal(summaryState.sprints[0].summary, 'Retest required'),
-  );
   const unauthorized = await upload(run, accounts.ba);
   check('BA cannot upload evidence', () => assert.equal(unauthorized.status, 403));
   const qaState = await userState(accounts.qa);
@@ -467,7 +403,6 @@ try {
   await pool.query(`ALTER TABLE ${schema}.app_meta_unavailable RENAME TO app_meta`);
   console.log(`${passed} integration checks passed; user data untouched.`);
 } finally {
-  mock.close();
   for (const child of processes) await stop(child);
   // schema is generated above, not taken from user input or database contents.
   if (!/^sqs_test_[0-9]+$/.test(schema)) throw new Error('Unsafe test cleanup target');

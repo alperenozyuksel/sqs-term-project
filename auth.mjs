@@ -88,7 +88,7 @@ export async function transaction(fn) {
     c.release();
   }
 }
-export async function limit(keyValue, max) {
+async function limit(keyValue, max) {
   const {
     rows: [row],
   } = await pool.query(

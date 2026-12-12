@@ -1,5 +1,4 @@
 import { uploadEvidence, downloadEvidence } from './evidence.mjs';
-import { configured, suggest } from './suggestions.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import pool from './db.js';
@@ -125,15 +124,10 @@ const server = http.createServer(async (req, res) => {
       });
       return res.end(file.bytes);
     }
-    if (req.method === 'POST' && url.pathname === '/api/suggest') {
-      const input = await body(req);
-      return json(res, 200, await suggest(await getState(session.user), input));
-    }
     if (req.method === 'GET' && url.pathname === '/api/state') {
       const state = await getState(session.user);
       return json(res, 200, {
         ...state,
-        aiConfigured: configured(),
         boards: Object.fromEntries(state.sprints.map((s) => [s.id, board(state, s.id)])),
         runStatuses: Object.fromEntries(state.runs.map((r) => [r.id, runStatus(r)])),
       });
