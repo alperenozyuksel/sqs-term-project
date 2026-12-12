@@ -1,0 +1,92 @@
+#Kullanıcı ve Hesap Yönetimi
+@Kullanıcı girişi|Yalnızca geçerli bilgilerle oturum açılır. Beş ardışık yanlış deneme hesabı kilitler.
+Doğru bilgilerle giriş|Etkin öğrenci hesabı|Doğru e-posta ve şifreyle giriş yap|Öğrenci paneli açılır|Profilde doğru öğrenci görünür
+Yanlış şifreyle giriş|Hatalı deneme sayısı sıfır|Yanlış şifre gönder|Genel giriş hatası gösterilir|Oturum açılmaz
+Boş bilgilerle giriş|Giriş ekranı açık|İki alanı boş gönder|Zorunlu alan uyarıları çıkar|Giriş sayfası açık kalır
+5 hatalı giriş sonrası hesap kilitleme|Dört ardışık yanlış deneme var|Beşinci kez yanlış şifre gir|Hesap kilitlenir|Doğru şifreyle de kilit süresince girilemez
+@Şifre yenileme|Yenileme bağlantısı kayıtlı adrese gider. Geçersiz adres ve süresi geçmiş bağlantı kabul edilmez.
+Şifre yenileme bağlantısı gönderme|Kayıtlı adresin gelen kutusu açık|Şifremi unuttum formunu gönder|Yenileme iletisi gelir|Bağlantı yeni şifre formunu açar
+Süresi dolmuş bağlantıyı kullanma|Geçerlilik süresi bitmiş bağlantı var|Bağlantıyı aç|Süre sonu uyarısı görünür|Eski şifre geçerli kalır
+Geçersiz e-posta kontrolü|Şifre yenileme formu açık|Adres alanına öğrenci@ yazıp gönder|Biçim uyarısı görünür|İleti gönderilmez
+@Kullanıcı yetkilendirme|Öğrenci yönetim ekranını açamaz. Personel kitap ekleyebilir. Pasif hesap giriş yapamaz.
+Öğrencinin yönetici paneline erişimi|Öğrenci oturumu açık|Yönetim ekranını aç|Erişim reddedilir|Personel verisi görünmez
+Personelin kitap ekleme yetkisi|Katalog personeli oturum açmış|Yeni barkodla kitap kaydet|Kayıt onaylanır|Barkod katalogda bulunur
+Pasif hesabın giriş kontrolü|Öğrenci hesabı pasif|Doğru bilgilerle giriş yap|Giriş reddedilir|Panel açılmaz
+#Kitap ve Envanter Yönetimi
+@Yeni kitap ekleme|Başlık, yazar ve benzersiz barkod zorunludur. Aynı barkod ikinci kez kaydedilemez.
+Geçerli bilgilerle kitap ekleme|B101 barkodu boşta|Dune, Frank Herbert ve B101 ile kaydet|Kitap eklenir|B101 için tek kayıt vardır
+Aynı barkodla tekrar kitap ekleme|B101 kayıtlı|B101 barkoduyla yeni kitap kaydet|Çakışma uyarısı çıkar|İlk kayıt korunur
+Eksik bilgilerle kitap ekleme|Yeni kitap formu açık|Başlığı boş bırakarak kaydet|Başlık uyarısı çıkar|Envanter sayısı değişmez
+@Kitap bilgilerini güncelleme|Başlık ve raf değişikliği aynı barkod altında kalıcı olmalıdır.
+Kitap adını değiştirme|B101 başlığı hatalı|Başlığı Dune olarak düzelt|Değişiklik kaydedilir|Aramada yeni başlık görünür
+Raf konumunu değiştirme|B101 A1 rafında|Rafı B2 yapıp kaydet|Konum güncellenir|Barkod sorgusunda B2 görünür
+@Kitabı envanterden çıkarma|Müsait kopya kaldırılabilir. Aktif ödüncü olan kopya korunur.
+Mevcut kitabı kaldırma|B102 müsait|B102 için kaldırmayı onayla|Kopya kaldırılır|Aktif envanterde B102 yoktur
+Ödünç verilmiş kitabı kaldırma|B103 ödünçte|B103 için kaldırmayı dene|İade gerektiği belirtilir|Ödünç kaydı ve kopya korunur
+#Kitap Arama ve Filtreleme
+@Kitap arama|Başlık, yazar veya ISBN ile eşleşen kayıtlar listelenir. Eşleşme yoksa boş sonuç mesajı çıkar.
+Kitap adına göre arama|Dune katalogda|Dune ara|Dune listelenir|İlgisiz başlıklar gösterilmez
+Yazar adına göre arama|Frank Herbert kitapları mevcut|Frank Herbert ara|Yazarın kitapları gelir|Her satırda doğru yazar görünür
+ISBN ile arama|9780441172719 kayıtlı|9780441172719 ara|İlgili baskı bulunur|Detaydaki ISBN aramayla aynıdır
+Bulunmayan kitabı arama|XYZ987 katalogda yok|XYZ987 ara|Sonuç bulunamadı mesajı çıkar|Önceki sonuçlar temizlenir
+@Arama sonuçlarını filtreleme|Kategori, müsaitlik ve yıl filtreleri yalnızca koşula uyan kitapları göstermelidir.
+Kategoriye göre filtreleme|Roman ve tarih kitapları mevcut|Roman kategorisini seç|Liste daralır|Tüm sonuçlar romandır
+Müsait kitapları listeleme|Müsait ve ödünçte kopyalar var|Yalnız müsait filtresini aç|Müsait kopyalar görünür|Ödünçteki kopyalar listelenmez
+Yayın yılına göre filtreleme|2020 ve 2021 baskıları mevcut|2020 yılını seç|2020 baskıları gelir|2021 baskıları görünmez
+#Kitap Ödünç Alma
+@En fazla 3 kitap ödünç alma|İlk üç kitap alınabilir. Dördüncü istek limit uyarısıyla engellenir. Öğrencinin listesi ve envanter değişmez.
+İlk kitabı ödünç alma|Öğrencinin ödüncü yok|Müsait bir kitabı ödünç al|Ödünç onaylanır|Aktif kitap sayısı 1 olur
+Üçüncü kitabı ödünç alma|Öğrencide iki kitap var|Üçüncü müsait kitabı al|Ödünç onaylanır|Aktif kitap sayısı 3 olur
+Dördüncü kitabı ödünç alma|Öğrencide üç kitap var, dördüncü kopya müsait|Ödünç al düğmesine bas|İşlem engellenir ve üç kitap sınırı gösterilir|Listede üç kitap kalır ve dördüncü kopya müsaittir
+@14 günlük ödünç alma süresi|Teslim günü, ödünç alınan tarihten tam 14 takvim günü sonra olmalıdır.
+Teslim tarihinin hesaplanması|Ödünç tarihi 1 Aralık 2026|Kitabı ödünç al|Teslim günü 15 Aralık olur|Öğrenci listesinde 15 Aralık görünür
+Ay sonu tarih hesaplaması|Ödünç tarihi 25 Kasım 2026|Kitabı ödünç al|Teslim günü 9 Aralık olur|Kayıtta 09.12.2026 görünür
+Yıl sonu tarih hesaplaması|Ödünç tarihi 25 Aralık 2026|Kitabı ödünç al|Teslim günü 8 Ocak 2027 olur|Kayıtta 08.01.2027 görünür
+@Ödünç alma kısıtlamaları|Borçlu veya pasif öğrenciye ve müsait olmayan kopyaya yeni ödünç açılamaz.
+Cezalı öğrencinin kitap alması|Öğrencinin ödenmemiş cezası var|Müsait kitabı öğrenciye ver|Borç uyarısı gösterilir|Yeni ödünç oluşmaz
+Müsait olmayan kitabın alınması|Kopya başka öğrencide|Aynı kopyayı ikinci öğrenciye ver|İşlem reddedilir|İlk ödünç değişmez
+Pasif öğrencinin kitap alması|Personel pasif öğrenciyi seçmiş|Öğrenciye kitap vermeyi dene|Pasif üyelik uyarısı çıkar|Kitap müsait kalır
+#İade ve Süre Uzatma
+@Kitap iade etme|İade ödüncü bir kez kapatır. Gecikmiş iadede ceza oluşur, zamanında iadede oluşmaz.
+Zamanında iade|Teslim günü bugün|İade barkodunu okut|Ödünç kapanır|Ceza oluşmaz
+Gecikmiş iade|Teslim tarihi iki gün geçmiş|İadeyi onayla|İade kabul edilir|İki günlük ceza oluşur
+Aynı kitabı iki kez iade etme|Kitap iade edilmiş|Barkodu tekrar okut|Aktif ödünç bulunamadı mesajı çıkar|Stok sayısı değişmez
+@Ödünç alma süresini uzatma|Rezervasyonsuz kitap yalnızca bir kez 7 gün uzatılabilir.
+Süreyi 7 gün uzatma|İlk uzatma, teslim 12 Aralık|Uzat düğmesine bas|Uzatma kabul edilir|Yeni tarih 19 Aralık olur
+İkinci kez uzatma girişimi|Bir uzatma kullanılmış|Tekrar uzatmayı dene|Limit uyarısı çıkar|Teslim tarihi değişmez
+Rezerve edilmiş kitabı uzatma|Başka öğrenci sırada|Uzatmayı dene|Rezervasyon uyarısı çıkar|Teslim tarihi değişmez
+#Rezervasyon Yönetimi
+@Kitap rezervasyonu|Ödünçteki kopya için kişi başına tek kayıt açılır. Sıra talep zamanına göre ilerler.
+Ödünçteki kitabı rezerve etme|Kopya ödünçte, sıra boş|Rezervasyon yap|Talep alınır|Öğrenci ilk sıradadır
+Aynı kitaba tekrar rezervasyon|Öğrencinin aktif talebi var|Tekrar rezervasyon yap|Mükerrer talep reddedilir|Tek talep kalır
+Rezervasyon sırası kontrolü|A öğrencisi B’den önce kayıtlı|Kopyayı iade al|Öncelik A öğrencisine verilir|B sırada kalır
+@Rezervasyon iptali|Öğrenci talebini iptal edebilir. Hazır bildirimi sonrası 48 saat içinde alınmayan kopya sıradakine geçer.
+Kullanıcının rezervasyonu iptal etmesi|Aktif talep mevcut|İptali onayla|Talep kapanır|Sıradaki öğrenci öne geçer
+48 saat sonunda otomatik iptal|Teslim alınmamış hazır rezervasyon var|Bildirimden 48 saat sonrasını kontrol et|Talep otomatik kapanır|Sıradaki öğrenciye hak tanınır
+#Ceza ve Borç Yönetimi
+@Gecikme cezası hesaplama|Her gecikme günü için 5 TL alınır. Zamanında iadede borç doğmaz.
+1 günlük gecikme|Teslim tarihi dün|İadeyi işle|Bir gün gecikme hesaplanır|Borç 5 TL artar
+10 günlük gecikme|Teslim tarihi on gün önce|İadeyi işle|On gün gecikme hesaplanır|Borç 50 TL artar
+Zamanında iadede ceza kontrolü|Teslim tarihi yarın|İadeyi işle|Gecikme sıfırdır|Borç değişmez
+@Borç ödeme|Onaylı ödeme bakiyeden yalnızca bir kez düşer. Reddedilen ödeme borcu değiştirmez.
+Başarılı ödeme|50 TL borç ve onay veren ödeme simülatörü var|50 TL öde|Ödeme onaylanır|Bir makbuz oluşur
+Başarısız ödeme|50 TL borç ve ret veren simülatör var|50 TL öde|Ret mesajı çıkar|Borç 50 TL kalır
+Ödeme sonrası borç güncelleme|50 TL borç var|20 TL öde ve sayfayı yenile|Ödeme bir kez işlenir|Bakiye 30 TL olur
+@Kayıp ve hasarlı kitap işlemleri|Kayıp kopya dolaşımdan çıkarılır. Hasar bedeli onaylı onarım tutarına eşittir.
+Kayıp kitap bildirimi|Kopya öğrencide|Kaybı onayla|Kopya kayıp olarak işaretlenir|Ödünç verilebilir listesinde görünmez
+Hasarlı kitap bedeli hesaplama|Onarım tutarı 80 TL|Hasar kaydını onayla|Bedel borca eklenir|Borç 80 TL artar
+#Bildirim Sistemi
+@Teslim tarihi hatırlatması|Teslime iki gün kala ve gecikmenin ilk gününde öğrenciye birer hatırlatma gider.
+Teslime 2 gün kala bildirim|Teslime iki gün var|Bildirim görevini çalıştır|Hatırlatma gönderilir|İletide doğru kitap ve tarih vardır
+Teslim tarihi geçtiğinde bildirim|Kitap dün teslim edilmeliydi|Bildirim görevini çalıştır|Gecikme iletisi gider|İleti yalnızca ilgili öğrenciye gider
+@Rezervasyon bildirimleri|Kopya hazır olduğunda ilk sıradaki öğrenciye, iptalde talep sahibine bildirim gider.
+Kitap müsait olduğunda bildirim|İki öğrenci sırada|Kitabı iade al|İlk öğrenciye bildirim gider|İletide 48 saatlik süre belirtilir
+Rezervasyon iptal bildirimi|Aktif rezervasyon var|Talebi iptal et|İptal iletisi oluşur|Alıcı talep sahibidir
+#Raporlama ve İstatistikler
+@Kütüphane kullanım raporları|Raporlar seçilen dönemdeki ödünç sayılarını, popüler kitapları ve açık gecikmeleri doğru göstermelidir.
+En çok okunan kitaplar|A üç, B iki kez ödünç alınmış|Popülerlik raporunu aç|A ilk sıradadır|A için 3, B için 2 görünür
+Aylık ödünç alma sayısı|Kasımda 4, aralıkta 2 işlem var|Kasım raporunu aç|Toplam 4 gösterilir|Aralık kayıtları hariç tutulur
+Gecikmiş kitapların listesi|Bir gecikmiş, bir zamanında açık kayıt var|Gecikme raporunu aç|Tek satır gelir|Yalnız gecikmiş kitap listelenir
+@Rapor dışa aktarma|PDF ve Excel çıktıları seçili filtreleri, satırları ve Türkçe karakterleri korumalıdır.
+PDF olarak indirme|Türkçe başlıklı üç satır filtrelenmiş|PDF indir ve aç|Belge açılır|Üç satır ve Türkçe harfler okunur
+Excel olarak indirme|Üç satırlık filtreli rapor açık|Excel indir ve aç|Çalışma kitabı açılır|Üç satır ve sayısal toplamlar korunur

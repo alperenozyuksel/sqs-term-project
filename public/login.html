@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Giriş · TestDesk</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/modern.css" />
+    <script type="module" src="/login.js"></script>
+  </head>
+  <body class="login-page">
+    <main class="login-layout">
+      <section class="login-story" aria-label="TestDesk hakkında">
+        <a class="brand" href="/login"><span class="brand-symbol">t.</span><span>TestDesk</span></a>
+        <div class="story-content">
+          <span class="eyebrow">DAHA NET BİR ÇALIŞMA ALANI</span>
+          <h1>Birlikte planla.<br />Güvenle doğrula.</h1>
+          <p>Gereksinimler, testler ve sonuçlar.<br />Ekibinin ihtiyacı olan her şey, tek yerde.</p>
+          <div class="story-flow">
+            <span><i>01</i> Planla</span><span><i>02</i> Test et</span
+            ><span><i>03</i> Takip et</span>
+          </div>
+        </div>
+        <p class="story-footer">Daha az karmaşa. Daha fazla görünürlük.</p>
+      </section>
+      <section class="login-form-panel">
+        <div class="login-card">
+          <span class="login-kicker">ÇALIŞMA ALANIN</span>
+          <h2 id="login-title">Tekrar hoş geldin.</h2>
+          <p id="login-description">Ekibinin kaldığı yerden devam et.</p>
+          <form id="login-form" hidden>
+            <label id="name-field" hidden
+              >Ad soyad<input name="name" autocomplete="name" maxlength="100"
+            /></label>
+            <label
+              >E-posta<input
+                name="email"
+                type="email"
+                autocomplete="username"
+                required
+                maxlength="254"
+                placeholder="ad@ornek.com"
+            /></label>
+            <label
+              >Şifre<span class="password-field"
+                ><input
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  maxlength="128"
+                /><button type="button" id="toggle-password" aria-label="Şifreyi göster">
+                  Göster
+                </button></span
+              ></label
+            >
+            <p id="password-help" class="help" hidden>
+              En az 12 karakter kullan. Bu hesabın çalışma alanı yöneticisi olacak.
+            </p>
+            <p id="login-error" role="alert"></p>
+            <button id="login-submit" class="primary" type="submit">
+              Giriş yap <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p id="login-loading" role="status">Çalışma alanı hazırlanıyor…</p>
+          <p class="login-note" id="login-note">Hesabın yoksa çalışma alanı yöneticine başvur.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

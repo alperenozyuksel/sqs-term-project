@@ -1,24 +1,12 @@
-const pool = require("./db");
-
-async function initializeDatabase() {
+const pool = require('./db');
+import('./store.mjs').then(async ({ initialize }) => {
   try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS projects (
-        id UUID PRIMARY KEY,
-        name VARCHAR(100) NOT NULL
-          CHECK (char_length(trim(name)) > 0),
-        description VARCHAR(1000) NOT NULL DEFAULT '',
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-    `);
-
-    console.log("Projeler tablosu hazır.");
+    await initialize();
+    console.log('Veritabanı hazır; mevcut kayıtlar korundu.');
   } catch (error) {
-    console.error("Tablo oluşturulamadı:", error.message);
+    console.error('Veritabanı hazırlanamadı:', error.message);
     process.exitCode = 1;
   } finally {
     await pool.end();
   }
-}
-
-initializeDatabase();
+});

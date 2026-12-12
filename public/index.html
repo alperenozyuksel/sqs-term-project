@@ -1,137 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Test Yönetimi</title>
-</head>
-<body>
-  <h1>Test Yönetimi Uygulaması</h1>
-  <p>Projelerin gereksinimlerini, testlerini ve sonuçlarını takip et.</p>
-
-  <h2>Yeni proje</h2>
-
-  <form id="project-form">
-    <p>
-      <label for="project-name">Proje adı</label><br>
-      <input
-        id="project-name"
-        name="name"
-        type="text"
-        maxlength="100"
-        required
-      >
-    </p>
-
-    <p>
-      <label for="project-description">Açıklama</label><br>
-      <textarea
-        id="project-description"
-        name="description"
-        rows="3"
-        maxlength="1000"
-      ></textarea>
-    </p>
-
-    <button type="submit">Proje ekle</button>
-  </form>
-
-  <h2>Projeler</h2>
-  <p id="empty-message">Henüz proje eklenmedi.</p>
-  <ul id="project-list"></ul>
-
-  <script>
-  const form = document.querySelector("#project-form");
-  const nameInput = document.querySelector("#project-name");
-  const descriptionInput = document.querySelector("#project-description");
-  const projectList = document.querySelector("#project-list");
-  const emptyMessage = document.querySelector("#empty-message");
-  const submitButton = form.querySelector('button[type="submit"]');
-
-  function showProject(project) {
-    const item = document.createElement("li");
-    const title = document.createElement("h3");
-    const details = document.createElement("p");
-
-    title.textContent = project.name;
-    details.textContent = project.description || "Açıklama eklenmedi.";
-
-    item.append(title, details);
-    projectList.append(item);
-    emptyMessage.hidden = true;
-  }
-
-  async function loadProjects() {
-    submitButton.disabled = true;
-    emptyMessage.textContent = "Projeler yükleniyor…";
-
-    try {
-      const response = await fetch("/api/projects");
-
-      if (!response.ok) {
-        throw new Error("Projeler yüklenemedi. Sayfayı yenileyerek tekrar dene.");
-      }
-
-      const projects = await response.json();
-
-      projectList.replaceChildren();
-      emptyMessage.textContent = "Henüz proje eklenmedi.";
-      emptyMessage.hidden = projects.length > 0;
-
-      projects.forEach(showProject);
-      submitButton.disabled = false;
-    } catch (error) {
-      emptyMessage.textContent = error.message;
-      emptyMessage.hidden = false;
-    }
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const name = nameInput.value.trim();
-    const description = descriptionInput.value.trim();
-
-    if (!name) {
-      nameInput.setCustomValidity("Lütfen bir proje adı yaz.");
-      nameInput.reportValidity();
-      return;
-    }
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Kaydediliyor…";
-
-    try {
-      const response = await fetch("/api/projects", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name, description }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Proje kaydedilemedi.");
-      }
-
-      showProject(result);
-      form.reset();
-      nameInput.focus();
-    } catch (error) {
-      alert(error.message);
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = "Proje ekle";
-    }
-  });
-
-  nameInput.addEventListener("input", () => {
-    nameInput.setCustomValidity("");
-  });
-
-  loadProjects();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TestDesk — Gereksinim ve test yönetimi</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/modern.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="TestDesk ana sayfa"
+          ><span class="brand-symbol">t.</span
+          ><span>TestDesk<small>Gereksinimden kanıta.</small></span></a
+        >
+        <nav id="navigation" aria-label="Ana menü"></nav>
+        <div class="sidebar-bottom">
+          <div class="account-summary">
+            <span class="avatar" id="account-avatar"></span>
+            <div><strong id="account-name"></strong><small id="account-type"></small></div>
+          </div>
+          <button class="logout-button" id="logout">Çıkış yap ↗</button>
+        </div>
+      </aside>
+      <div class="workspace">
+        <header class="topbar">
+          <div class="project-tools">
+            <button type="button" data-page="tree" id="back-tree">← Proje ağacı</button
+            ><select id="project" aria-label="Proje"></select
+            ><button class="create-project" data-action="new-project">+ Yeni proje</button>
+          </div>
+          <div class="top-actions">
+            <span class="role-pill" id="current-role"></span
+            ><button class="quiet-help" data-action="coverage">Yardım</button>
+          </div>
+        </header>
+        <main id="content"></main>
+        <footer class="footer">TestDesk <span>Ekibinin ortak çalışma alanı.</span></footer>
+      </div>
+    </div>
+    <dialog id="proposal" aria-labelledby="proposal-title"></dialog>
+    <dialog id="dialog">
+      <form id="editor">
+        <header>
+          <h2 id="dialog-title"></h2>
+          <button type="button" id="dialog-close" class="icon-button" aria-label="Pencereyi kapat">
+            ×
+          </button>
+        </header>
+        <div id="dialog-body"></div>
+        <p id="form-error" role="alert"></p>
+        <footer>
+          <button type="button" id="dialog-cancel">Vazgeç</button
+          ><button type="submit" class="primary" id="dialog-submit">Kaydet</button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
 </html>
