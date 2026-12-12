@@ -1,29 +1,72 @@
 # TestDesk — CENG413 dönem projesi
 
-Proje → epic → gereksinim → test senaryosu → test adımı → çalıştırma sonucu ilişkisini izleyen web uygulaması. Sprint panosu sonuçlardan otomatik hesaplanır. Test uzmanı hedef uygulamada adımları uygular, sonucu burada kaydeder. Yüklenen başka bir yazılımı otomatik test etmez.
+TestDesk, bir yazılım ekibinin gereksinimlerini, sprintlerini ve manuel testlerini aynı proje ağacında izler. Örneğin bir öğrenciye dördüncü kitap verildiğinde hangi kabul kriterinin ihlal edildiğini, hatayı kimin gözlemlediğini ve sonraki denemede ne olduğunu gösterir. Test uzmanı işlemi hedef sistemde yapar ve gözlemini TestDesk'e kaydeder. TestDesk sonuçları hesaplar ve sprint panosunu günceller.
+
+[Canlı uygulama](https://ceng413-210212032.okan-uni.atptech.services/) · [GitHub deposu](https://github.com/alperenozyuksel/sqs-term-project) · [Ders slaytı](https://github.com/mehmet-kahraman/okan-uni-ceng413/blob/main/Term%20Project/TermProject.pptx) · [AI kullanım günlüğü](docs/AI-KULLANIM-GUNLUGU.md)
+
+**12 Aralık 2026 tarihinde doğrulanan sürüm** — VibeHub `20261212.5`, [uygulama kodu 61e0865](https://github.com/alperenozyuksel/sqs-term-project/commit/61e0865). [GitHub Actions kontrolü](https://github.com/alperenozyuksel/sqs-term-project/actions/runs/49002499872) başarılı. 25 birim testi ve 51 PostgreSQL entegrasyon kontrolü geçti.
+
+## İnceleme rehberi
+
+| Amaç                                                                   | Belge                                              |
+| ---------------------------------------------------------------------- | -------------------------------------------------- |
+| Ödevin beş özellik grubunu ve teknik kuralları kontrol etmek           | [Kapsam ve kanıtlar](docs/KAPSAM.md)               |
+| Test sonuçlarını, güvenlik taramalarını ve canlı kontrolleri incelemek | [Doğrulama kaydı](docs/DOGRULAMA.md)               |
+| Bir işlemi tarayıcıdan veritabanına kadar takip etmek                  | [Kod ve mimari](docs/KODU-ANLAMA.md)               |
+| AI katkısını, hatalarını ve düzeltmeleri görmek                        | [AI kullanım günlüğü](docs/AI-KULLANIM-GUNLUGU.md) |
+| Başarısız bir testi ve düzeltme sonrasındaki sonucu göstermek          | [Sunum ve demo](docs/SUNUM.md)                     |
+
+## Canlı demoya erişim
+
+[Oturum açın](https://ceng413-210212032.okan-uni.atptech.services/login) ve **Üniversite Kütüphane Otomasyon Sistemi · Demo** projesini seçin. İlk yönetici oluşturulduğu için herkese açık kayıt kapalıdır. Hesabı olmayan değerlendiriciye proje yöneticisi eşliğinde ekran paylaşımıyla demo yapılabilir. Gerekirse çalışma alanı yöneticisi ayrı bir hesap oluşturup proje rolü atayabilir. Parolalar depoya eklenmez.
+
+Aktarım sırasında 9 epic, 22 gereksinim, 5 sprint, 61 test, 200 adım, 40 çalıştırma ve 1 PNG kanıtı vardı. Son sonuçlar 32 başarılı, 3 başarısız ve 26 bekleyen testti. Bunlar kurgusal kütüphane senaryolarının sonuçlarıdır. TestDesk'in kendi otomatik test sonuçları yukarıda verilmiştir.
 
 ## Yerel çalıştırma
 
-Node.js 24, Docker Desktop ve Git gerekir. PowerShell:
+Git, Node.js 24 ve Docker Compose v2 kurulu olmalıdır. Docker Desktop'ı başlatın. Aşağıdaki komutlar PowerShell içindir. Linux ve macOS üzerinde `npm.cmd` yerine `npm` kullanın.
+
+### 1. Depoyu ve ayarları hazırlayın
 
 ```powershell
-Copy-Item .env.example .env
-# .env içindeki POSTGRES_PASSWORD değerini değiştir.
+git clone https://github.com/alperenozyuksel/sqs-term-project.git
+Set-Location sqs-term-project
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Depo zaten bilgisayarınızdaysa mevcut proje klasörüne geçin. İlk çalıştırmada `.env` içindeki `POSTGRES_PASSWORD` değerini yerel bir parolayla değiştirin. Halihazırda oluşturulmuş PostgreSQL diski için mevcut parolayı koruyun. Yerel testlerde canlı `DATABASE_URL` kullanmayın.
+
+### 2. PostgreSQL ve Node.js'i başlatın
+
+```powershell
 npm.cmd ci
-docker compose up -d db
+docker compose up -d --wait db
 npm.cmd run db:init
 npm.cmd start
 ```
 
-Mevcut `.env` dosyanız varsa kopyalama adımını atlayın. Uygulama http://localhost:3000 adresindedir. Linux/macOS üzerinde `npm.cmd` yerine `npm` kullanılır.
-
-Uygulamayı da container içinde çalıştırmak için:
+[Yerel giriş sayfasını](http://127.0.0.1:3000/login) açın. Boş veritabanında ilk yönetici hesabını oluşturun. `npm.cmd start` terminali açık tutar. İkinci bir PowerShell penceresinde iki adresi kontrol edin.
 
 ```powershell
-docker compose --profile app up -d --build app
+curl.exe -i http://127.0.0.1:3000/healthz
+curl.exe -i http://127.0.0.1:3000/readyz
 ```
 
-Docker build ve çalıştırma için kullanıcı onayı alınmalıdır. Container sürümü http://localhost:3001 adresindedir. Aynı PostgreSQL veritabanını kullanır. `docker compose stop app` yalnızca uygulamayı durdurur. `docker compose down -v` veritabanı verilerini siler; normal durdurma için kullanmayın.
+İkisinden de HTTP 200 beklenir. `/readyz` 503 dönerse `docker compose ps` ile veritabanını, ardından bağlantı ayarlarını kontrol edin.
+
+### 3. İsteğe bağlı olarak uygulamayı Docker'da çalıştırın
+
+İlk hesabı yukarıdaki yerel Node.js adımında oluşturun. Compose uygulaması üretim modunda çalışır ve boş veritabanında ilk kaydı varsayılan olarak açmaz. Node.js sürecini Ctrl+C ile durdurduktan sonra aynı yerel veritabanını kullanan uygulamayı başlatın.
+
+```powershell
+docker compose --profile app up -d --build --wait app
+```
+
+[Docker giriş ekranında](http://127.0.0.1:3001/login) aynı hesapla oturum açın. Durdurmak için `docker compose --profile app stop` kullanın. Veritabanı `postgres_data` biriminde kalır. `down -v` bu veriyi siler.
+
+### İsteğe bağlı yerel örnek
+
+Tek aktif yöneticisi olan ayrı bir geliştirme veritabanında `node --env-file=.env scripts/library-demo.mjs` komutu başlangıç örneğini ve dört demo hesabını oluşturur. Yerel betik 37 çalıştırma üretir. Canlıya aktarılan veride sonradan yapılan üç deneme ve bir ekran görüntüsü de bulunur. Betik yerel hesabın `Documents` klasöründe özel bir parola dosyası oluşturur. Bu dosyayı paylaşmayın veya depoya eklemeyin. Aynı adlı proje varsa betik yeniden eklemez.
 
 ## Kullanım
 
@@ -38,31 +81,33 @@ Docker build ve çalıştırma için kullanıcı onayı alınmalıdır. Containe
 
 ## Test kanıtları
 
-Açık çalıştırmada QA veya yönetici, her adım için en fazla üç PNG, JPEG, PDF veya UTF-8 TXT dosyası seçebilir. Dosya başına sınır 5 MiB. Seçimle yükleme başlar. Dosya adı, türü, imzası ve boyutu denetlenir. Bu kontrol antivirüs taraması değildir. İçerik PostgreSQL run_evidence tablosuna kaydedilir. Proje üyeleri ve yönetici kanıtı çalıştırma ayrıntısından indirir. Tamamlanan çalıştırmalara ek yapılamaz.
+QA analisti veya yönetici, açık çalıştırmanın her adımına en fazla üç dosya ekleyebilir. PNG, JPEG, PDF ve UTF-8 TXT kabul edilir. Her dosya en fazla 5 MiB olabilir. Seçimle yükleme başlar. Sunucu dosya adını, türünü, boyutunu ve biçime göre imzasını veya metin kodlamasını denetler. Bu kontroller antivirüs taraması yapmaz. Proje üyeleri ve yönetici kanıtı çalıştırma ayrıntısından indirebilir. Tamamlanan çalıştırmalara dosya eklenemez.
 
 ## Durum kuralları
 
-- Herhangi bir adım başarısızsa test başarısızdır; tüm adımlar başarılıysa test başarılıdır.
-- Gereksinimin güncel testlerinin hepsi başarılıysa doğrulanır. En az biri başarısızsa başarısızdır. Testi olmayan veya eksik sonucu olan gereksinim bekler.
-- Sonuçlar seçili sprint ve test/gereksinim sürümüne göre hesaplanır. Yeniden çalıştırma başladığında o testin yeni sonucu esas alınır.
-- Test veya kabul kriteri değişikliği yeniden test gerektirir. Eski çalıştırmalar kendi tanım ve adım kopyalarını korur.
-- Tamamla, sonucu hesaplamaktan ayrı olarak kaydı değişikliğe kapatır. Açık çalıştırma varken sprint kapatılamaz veya ilgili kapsam çıkarılamaz.
+- Tek başarısız adım testi başarısız yapar. Tüm adımlar geçtiğinde test başarılı olur.
+- Bir gereksinimin güncel testlerinden herhangi biri başarısızsa gereksinim başarısız olur. Hepsi başarılıysa doğrulanır. Hiç testi yoksa veya başarısızlık olmadan eksik sonuç kaldıysa bekler.
+- Hesaplama seçili sprintte güncel test ve gereksinim sürümleriyle eşleşen son denemeyi kullanır. Kabul kriteri veya adımlar değişince yeniden test gerekir.
+- **Çalıştırmayı tamamla** kaydı değişikliğe kapatır. Açık çalıştırma varken sprint kapatılamaz veya kapsam daraltılamaz.
 
-## Dosyalar ve veri modeli
+## İlk giriş ve ekip
 
-- `index.js`: Node.js giriş noktası; `server.mjs`: HTTP, hata yönetimi, sağlık uçları.
-- `domain.mjs`: doğrulama, ilişkiler, sürümleme ve durum hesapları; veritabanından bağımsızdır.
-- `db.js`: ortam değişkenlerinden PostgreSQL bağlantı havuzu.
-- `auth.mjs`: şifre hashleme, PostgreSQL oturumları, CSRF, kullanıcılar ve proje yetkileri.
-- `store.mjs`: sürümlü şema geçişi, SQL sorguları ve transaction.
-- `public/`: Türkçe HTML, CSS ve tarayıcı JavaScript'i.
-- PostgreSQL tabloları: `projects`, `epics`, `requirements`, `test_cases`, `sprints`, `test_runs`, `activity_events`, `app_meta`.
-- Adımlar, sprint kapsamı ve çalıştırma anındaki tanım JSONB alanlarında tutulur. Ana proje/gereksinim/test ilişkilerinde foreign key vardır; aynı proje ve sprint kapsamı kuralları sunucuda doğrulanır.
-- Başlangıçta mevcut proje ve gereksinimler korunur. Epici olmayan eski gereksinimler "İlk gereksinimler" epicine bağlanır. Otomatik örnek kayıt eklenmez.
+1. Boş yerel veritabanında ad, e-posta ve 12–128 karakterlik bir şifreyle ilk yönetici hesabını oluşturun.
+2. Proje oluşturun. **Ekip** ekranındaki **Kullanıcı oluştur** ile ekip arkadaşınızın hesabını açın. **Üye / rol düzenle** ile hesaba bu proje için rol atayın.
+3. Kullanıcılar kendi hesaplarıyla giriş yapar. Her proje için farklı roller atanabilir. Üyeliği kaldırmak ilgili projeye erişimi keser. Bir hesabı devre dışı bırakmak açık oturumlarını da iptal eder.
 
-Yazmalar transaction içindedir. `app_meta` satırı kilitlenir; eski revision ile gelen işlem 409 alır. Okumalar tek tutarlı PostgreSQL snapshot'ı kullanır. Bu tasarım küçük ders projesi içindir: tüm çalışma alanı okunur ve yazmalar sıraya alınır. Çok büyük veri/kullanıcı sayısında proje başına sorgu, sayfalama ve proje başına kilit gerekir. Uygulama belleğinde kalıcı iş verisi bulunmaz.
+| Rol                      | Yapabildiği işlemler                                                            |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Çalışma alanı yöneticisi | Kullanıcıları ve tüm projeleri yönetir.                                         |
+| Proje yöneticisi (PM)    | Proje oluşturur. Kendi projesinde epic, sprint ve üyelikleri yönetir.           |
+| İş analisti (BA)         | Projesindeki gereksinimleri ve kabul kriterlerini düzenler.                     |
+| Test uzmanı (QA)         | Projesindeki test senaryolarını, adımları, çalıştırmaları ve kanıtları yönetir. |
+
+Sunucu her yazmada yetki kontrolü yapar. Testi çalıştıran kişinin adını oturumdan alır. TestDesk kendi giriş sistemini kullanır. E-posta daveti, parola sıfırlama, SSO ve çok faktörlü kimlik doğrulama uygulamada yoktur. İlk parolayı güvenli bir kanaldan iletin.
 
 ## Kontroller
+
+Yerel PostgreSQL çalışırken proje klasöründe aşağıdaki komutları çalıştırın.
 
 ```powershell
 npm.cmd run check
@@ -72,54 +117,31 @@ npm.cmd run security
 npm.cmd audit --audit-level=high
 ```
 
-Entegrasyon testi gerçek PostgreSQL içinde yalnızca kendisinin oluşturduğu `sqs_test_<zaman>` şemasını kullanır ve sonunda temizler; kullanıcı tablolarını değiştirmez. 4313 ve 4314 portları boş olmalıdır. `TEST_PORT` ile ilk port değiştirilebilir.
-
-GitHub Actions iş akışı aynı kontrolleri ve Docker build'i çalıştırır. Dosyanın mevcut olması GitHub üzerinde çalıştığı anlamına gelmez; uzak pipeline sonucu ayrıca görülmelidir. Güvenlik betiği sınırlı bir kaynak taramasıdır; kapsamlı sızma testi değildir. `npm audit` paketlerin bilinen açıklarını denetler.
+Entegrasyon betiği `sqs_test_` ön ekli geçici PostgreSQL şeması oluşturur ve sonunda siler. Varsayılan 4313 ve 4314 portları boş olmalıdır. `TEST_PORT` ile ilk portu değiştirebilirsiniz. [CI iş akışı](.github/workflows/ci.yml) bu kontrolleri ve Docker imajının oluşturulmasını içerir.
 
 ## Ortam ve dağıtım
 
-`DATABASE_URL` varsa bağlantı için kullanılır; yoksa `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` kullanılır. TLS gerekiyorsa sağlayıcının doğrulanmış bağlantı ayarları kullanılmalı; sertifika doğrulaması kapatılmamalıdır. `PORT` varsayılan 3000, `HOST` yerelde 127.0.0.1, container içinde 0.0.0.0'dır. `PUBLIC_ORIGIN` HTTPS yayının tam kaynağıdır (ör. https://proje.example); sondaki `/` eklenmez. `DB_POOL_SIZE` varsayılan 5'tir.
+| Ayar                                                                                  | Kullanım                                                                                                      |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                        | VibeHub'ın bağlı PostgreSQL hizmetinden sağlanır. Tanımlıysa tekil bağlantı ayarlarına göre önceliklidir.     |
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Yerel veritabanı ayarları. Node.js ana makinede `127.0.0.1`, Compose ağında `db` kullanır.                    |
+| `HOST`, `PORT`                                                                        | Yerel Node.js varsayılanı `127.0.0.1:3000`. İmaj içinde `0.0.0.0:3000` kullanılır.                            |
+| `DB_POOL_SIZE`                                                                        | Süreç başına bağlantı havuzu üst sınırı. Varsayılan değer 5.                                                  |
+| `PUBLIC_ORIGIN`                                                                       | Canlı HTTPS adresi, sonunda eğik çizgi olmadan. Tarayıcıdan gelen yazma isteklerinin kaynağıyla eşleşmelidir. |
+| `SETUP_CODE_SHA256`                                                                   | Yeni üretim ortamında ilk yönetici kurulum kodunun SHA-256 özeti. Gizli değişken olarak tanımlanır.           |
 
-`GET /healthz` süreç canlılığını, `GET /readyz` veritabanı erişimini kontrol eder. SIGTERM/SIGINT en fazla 20 saniyede kapanır. Docker image digest ile sabitlenmiş, non-root kullanıcılıdır. Compose uygulamaya 0.5 CPU, 256 MiB RAM ve 100 PID sınırı koyar; VibeHub'da karşılıkları ayrıca ayarlanmalıdır.
+Yeni bir üretim ortamında HTTPS adresini ayarlayın. Kriptografik olarak rastgele 32 baytlık bir kod oluşturun. Kodun forma girilecek metin biçiminin SHA-256 özetini 64 küçük onaltılık karakter olarak kaydedin. İlk kayıt formunda kodun kendisi kullanılır. İlk hesaptan sonra form kapanır ve özet kaldırılabilir. Mevcut canlı ortamda kurulum tamamlandı.
 
-VibeHub bağlantısı/yayını yapılmadı. Ders teslimi için VibeHub veritabanı, PUBLIC_ORIGIN, sağlık kontrolleri, kaynak sınırları, platform güvenlik taraması ve canlı sunum ayrıca tamamlanmalıdır.
+VibeHub, `main` dalındaki [Dockerfile](Dockerfile) ile imajı oluşturur. Başarılı imajı dağıtmadan önce güvenlik taramalarını gözden geçirin. Dağıtımdan sonra [canlılık](https://ceng413-210212032.okan-uni.atptech.services/healthz) ve [veritabanı hazırlığı](https://ceng413-210212032.okan-uni.atptech.services/readyz) için HTTP 200 beklenir. [Canlı kaynak sınırları ve sürüm sonuçları](docs/DOGRULAMA.md) ayrıca kaydedilmiştir.
 
-Giriş sistemi ve proje bazında roller eklendi. Test adımlarına dosya eklenebilir. Bu yerel hesap sistemi, VibeHub SSO entegrasyonu değildir.
+### Kütüphane verisinin aktarımı
 
-## İlk giriş ve ekip
+[İçe aktarma modülü](library-import.mjs) başlangıçta isteğe bağlı `/config/library.json.gz` dosyasını okur. Yalnızca güvenilir bir paketi VibeHub'ın hassas dosya seçeneğiyle salt okunur bağlayın. Paket Git deposunda yer almaz. Normal çalışma için gerekli değildir.
 
-1. Yerel Node.js sürümünü başlatın ve `/login` adresini açın. Hiç hesap yoksa ilk yönetici oluşturma formu görünür.
-2. Adınızı, e-postanızı ve en az 12 karakterlik şifrenizi girin. İlk hesap çalışma alanı yöneticisi olur; mevcut projeler bu hesaba PM rolüyle bağlanır. Veriler silinmez.
-3. Ekip sayfasındaki **Kullanıcı oluştur** ile ekip arkadaşınız için hesap oluşturun. Ardından **Üye / rol düzenle** ile e-postasını ve o projedeki rolünü seçin.
-4. Kullanıcılar kendi hesaplarıyla giriş yapar; yalnızca üyesi oldukları projelerin verilerini görür. Aynı kişi farklı projelerde farklı rollere sahip olabilir.
-5. Yönetici bir kullanıcıyı devre dışı bıraktığında mevcut oturumları da iptal edilir. Projeden çıkarma o projenin erişimini hemen kaldırır.
+Aktarımın başlaması için hiç proje bulunmamalı ve tek kullanıcı aktif yönetici olmalıdır. Proje, üyeler, roller, geçmiş ve PNG kanıtı tek PostgreSQL işlemiyle kaydedilir. Yönetici korunur. Sonraki açılışlarda proje varsa aktarım atlanır. Doğrulamadan sonra dosya bağlantısı kaldırılabilir. Eski uygulama sürümüne dönmek veritabanındaki kayıtları geri almaz.
 
-| Rol                      | Yazma yetkisi                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------- |
-| Çalışma alanı yöneticisi | Kullanıcı oluşturma/durum yönetimi, tüm projeler ve işlemler                          |
-| PM / Proje yöneticisi    | Yeni proje oluşturma; atandığı projenin bilgileri, epicleri, sprintleri ve üyelikleri |
-| İş analisti              | Atandığı projenin gereksinimleri ve kabul kriterleri                                  |
-| QA analisti              | Atandığı projenin test senaryoları ve çalıştırma sonuçları                            |
+## Teknik kaynaklar
 
-Tüm proje üyeleri o projenin kayıtlarını okuyabilir. Yetkisiz yazma API'de 403 döndürür; yalnızca düğme gizlemeye dayanılmaz. Çalıştırma sahibi istemciden değil, oturumdan alınır.
-
-Şifreler scrypt (N=65536, r=8, p=2) ve rastgele salt ile hashlenir. Oturum belirteçleri veritabanında SHA-256 özetiyle saklanır; 12 saatte sona erer. Çerez HttpOnly ve SameSite=Strict'tir. HTTPS PUBLIC_ORIGIN ayarlanırsa Secure niteliği eklenir. Yazma istekleri CSRF belirteciyle doğrulanır. Giriş denemeleri hesap ve IP bazında PostgreSQL'de sınırlandırılır. IP için doğrudan soket adresi kullanılır; reverse proxy arkasında IP kotası ortak olabilir.
-
-İlk yönetici yalnızca bir kez oluşturulabilir. Yerel geliştirmede 127.0.0.1 üzerinde PUBLIC_ORIGIN tanımlı değilse kod gerekmez. Üretimde PUBLIC_ORIGIN değerini uygulamanın HTTPS adresine ayarlayın. Güvenli bir rastgele sayı üreteciyle 32 baytlık bir kurulum kodu üretin. Kodun metin halinin SHA-256 özetini 64 küçük onaltılık karakter olarak SETUP_CODE_SHA256 değişkenine kaydedin. Kodu yalnızca ilk kayıt formuna girin. Hesap oluşunca kayıt kapanır. Sonrasında bu değişkeni kaldırabilirsiniz. ALLOW_SETUP artık kayıt açmaz.
-
-Hesap oluşturma davet e-postası göndermez. Şifre sıfırlama/e-posta doğrulaması ve MFA bu sürümde yoktur. Ekip hesabının ilk şifresi güvenli bir kanaldan kullanıcıya iletilmelidir. Test önizleme betiği yalnızca ayrı geçici şemada sahte hesaplar oluşturur; gerçek hesap parolası içermez.
-
-## Kaynaklar
-
-- [Ders projesi ve slayt](https://github.com/mehmet-kahraman/okan-uni-ceng413/tree/main/Term%20Project)
-- [Node PostgreSQL sorguları](https://node-postgres.com/features/queries)
-- [Node PostgreSQL transaction](https://node-postgres.com/features/transactions)
-- [OWASP şifre saklama rehberi](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
-- [OWASP oturum yönetimi](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
-- [Resmî Node Docker rehberi](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md)
-
-Kapsam eşlemesi: `docs/KAPSAM.md`; AI katkıları ve bilinen sınırlar: `docs/AI-KULLANIM-GUNLUGU.md`.
-
-## Kütüphane demosunu taşıma
-
-Sunucu açılışında isteğe bağlı olarak /config/library.json.gz dosyasını okur. Bu dosya yalnızca güvenilir bir kaynaktan, VibeHub hassas dosyası olarak bağlanmalıdır. Projesi olmayan ve yalnızca bir aktif yönetici hesabı bulunan boş ortamda demo, dört ekip üyesi, roller, geçmiş ve PNG kanıtları tek PostgreSQL işlemiyle eklenir. Mevcut yöneticinin hesabı korunur. Proje varsa aktarım atlanır. Doğrulama sonrasında dosya bağlantısı kaldırılabilir.
+- [PostgreSQL parametreli sorgular](https://node-postgres.com/features/queries) ve [işlemler](https://node-postgres.com/features/transactions)
+- [OWASP parola saklama](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) ve [oturum yönetimi](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- [Node.js Docker rehberi](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md)

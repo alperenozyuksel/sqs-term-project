@@ -1,33 +1,72 @@
-# Yerel doğrulama — 11 Aralık 2026
+# Doğrulama kaydı
 
-- JavaScript sözdizimi kontrolü geçti.
-- 22 birim testi geçti: durum hesapları, arşivleme, test kopyalama, sürüm değişimi, geçmişin korunması, tarih/kapsam doğrulaması ve bozuk girişler.
-- Gerçek PostgreSQL ile 18 entegrasyon kontrolü geçti: uçtan uca akış, eşzamanlı yazma/409, iki uygulama süreci, yeniden başlatma, rollback, kaynak kontrolü, JSON doğrulama ve sağlık uçları. Geçici test şemaları temizlendi.
-- Sınırlı kaynak güvenlik taraması geçti. `npm audit --audit-level=high` çalıştırıldığında 0 bilinen paket açığı raporlandı. Bu sonuç gelecekteki açıkları veya kapsamlı uygulama güvenliğini garanti etmez.
-- Docker image oluşturuldu. Çalışan uygulamanın kullanıcı kimliği `uid=1000(node)`, RAM sınırı 256 MiB, CPU sınırı 0.5 olarak doğrulandı. Image içinde `.env` dosyası yok; `/readyz` 200 döndürüyor.
-- Tarayıcıda ayrı örnek projeyle epic → gereksinim → iki adımlı test → aktif sprint → başarısız/başarılı adım sonuçları → çalıştırmayı tamamlama → geçmiş akışı denendi.
-- İkinci tarayıcı penceresindeki pano, başarısız adım kaydedildikten sonra sayfa yenilenmeden Başarısız sütununa geçti.
-- Kullanıcının önceden oluşturduğu Kütüphane Sistemi projesi korundu. Arayüz denemesi için ayrı “Örnek — Kütüphane kalite takibi” projesi bırakıldı; içindeki sonuçlar örnek verilerdir.
-- GitHub Actions uzak koşusu, VibeHub yayını ve platform image güvenlik taraması yapılmadı.
+[README](../README.md) · [Gereksinim eşlemesi](KAPSAM.md) · [Sunum](SUNUM.md)
 
-Kod değiştikçe bu doğrulama sonuçları yeniden değerlendirilmelidir.
+**12 Aralık 2026** — İncelenen uygulama kodu [61e0865](https://github.com/alperenozyuksel/sqs-term-project/commit/61e0865), VibeHub sürümü `20261212.5`, servis `service-web`. Aşağıdaki sayılar bu sürümün doğrulama anına aittir.
 
-## Giriş, roller ve yeni arayüz doğrulaması
+## Otomatik kontroller
 
-- 25 birim testi ve 41 PostgreSQL entegrasyon kontrolü geçti.
-- Anonim veri erişimi 401; yetkisiz proje işlemleri 403 döndürüyor. PM, BA ve QA yetkileri; projeler arası izolasyon; rol yükseltme girişimi; üyelik kaldırma; hesabı devre dışı bırakma test edildi.
-- İlk yönetici kurulumunun önceki projeyi koruduğu, ikinci yönetici kurulumu girişimini engellediği doğrulandı.
-- Şifrelerin salt ile hashlenmesi, yanlış şifre, süresi dolan oturum, çıkışta iptal, giriş denemesi sınırı ve CSRF doğrulaması kontrol edildi.
-- Tarayıcıda ayrı geçici şemadaki hesaplarla yönetici girişi, ekip sayfası, kullanıcı formu, çıkış ve QA girişi denendi. QA ekranında gereksinim ekleme/düzenleme düğmeleri yoktu.
-- Dar ekran incelemesinde sayfa yatay taşmadı; menü kendi alanında kaydırılabiliyor. Test şemaları kaldırıldı.
-- Gerçek veritabanına kullanıcı hesabı eklenmedi. İlk hesabı kullanıcı kendi şifresiyle oluşturacak.
-- Eski kimlik doğrulamasız süreçler durduruldu. Güncel kod, Node.js ile localhost:3001 üzerinde açıldı; /healthz ve /readyz 200, anonim /api/state 401 doğrulandı.
-- Bu değişiklikler için Docker build, commit, push veya VibeHub deploy yapılmadı. Yukarıdaki Docker doğrulaması önceki sürüme aittir; yeni image için kullanıcı onayı beklenir.
+| Kontrol                                                                                                  | Sonuç    | Örnek kapsam                                                                                            |
+| -------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `npm.cmd run check`                                                                                      | Geçti    | JavaScript sözdizimi                                                                                    |
+| `npm.cmd test`                                                                                           | 25/25    | Durum önceliği, adım sırası, sürüm değişimi, arşiv, test kopyalama, roller ve oturum koruması           |
+| `npm.cmd run test:integration`                                                                           | 51/51    | PostgreSQL, iki sunucu süreci, işlem geri alma, çakışma, yetkiler, dosya kalıcılığı ve sağlık uçları    |
+| `npm.cmd run security`                                                                                   | Geçti    | Sınırlı kaynak kodu taraması                                                                            |
+| `npm.cmd audit --audit-level=high`                                                                       | CI geçti | Bilinen yüksek ve kritik paket açıkları için eşik kontrolü                                              |
+| [GitHub Actions çalışması](https://github.com/alperenozyuksel/sqs-term-project/actions/runs/49002499872) | Başarılı | [İş akışı](../.github/workflows/ci.yml) bağımlılıkları kurdu, kontrolleri çalıştırdı ve imaj oluşturdu. |
 
-## 12 Aralık 2026 — Ek özellikler
+[Kurulum ve komutlar](../README.md) yerel tekrar için kullanılabilir. [Entegrasyon betiği](../scripts/integration.mjs) gerçek PostgreSQL üzerinde geçici şema kullanır. Ders demosundaki kurgusal başarısız testler bu otomatik kontrollerin sayısına dahil değildir.
 
-25 birim testi, 55 PostgreSQL entegrasyon kontrolü, sözdizimi ve temel kaynak taraması geçti. Geçici şemada tarayıcıyla PNG yükleme, indirme, gözlemin korunması, geçmiş, test taslağı düzenleme, öncelik reddi ve kabulü, sprint özeti düzenleme doğrulandı. Sahte model sunucusuyla üç yanıt türü ve bozuk yanıt reddi sınandı. Canlı AI bağlantısı doğrulanmadı.
+## Docker ve canlı ortam
 
-## 12 Aralık 2026 — Öneriler kaldırıldıktan sonra
+| Ortam              | CPU sınırı | Bellek sınırı | Doğrulanan ayrıntı                                         |
+| ------------------ | ---------- | ------------- | ---------------------------------------------------------- |
+| Yerel uygulama     | 0,5 CPU    | 256 MiB       | 100 süreç sınırı, salt okunur dosya sistemi, PostgreSQL 17 |
+| VibeHub web        | 300m       | 350 MiB       | 1/1 pod hazır, imaj çalışan sürümle eşleşti                |
+| VibeHub PostgreSQL | 250m       | 256 MiB       | PostgreSQL 16.6, uygulamanın hazırlık sorgusu başarılı     |
 
-Önerilere özgü dokuz kontrol çıkarıldı. Kalan 25 birim testi ve 46 entegrasyon kontrolü geçti. Oturum açıkken eski öneri adresinin 404 verdiği, öneri düğmelerinin kaldırıldığı ve manuel test oluşturma ile çalıştırma formlarının açıldığı doğrulandı.
+1000m bir CPU çekirdeğine karşılık gelir. Tablodaki değerler kaynakların üst sınırlarını gösterir.
+
+[Dockerfile](../Dockerfile) SHA-256 özetiyle sabitlenmiş Node.js 24 Alpine tabanını kullanır. Bağımlılıklar ilk aşamada kurulur. Son aşama `node` kullanıcısıyla başlar. Uygulama imajından npm ve npx kaldırılmıştır.
+
+VibeHub build kaydı `vibehub-build-32f7db5c-d37514` için on aşama tamamlandı. Kaynak kodu, gizli bilgi, bağımlılık ve imaj taramalarının günlüklerinde `FINDING` satırı görülmedi. Yazılım bileşenleri listesi (SBOM) oluşturulup saklandı. VibeHub paket sorgusu 12 Aralık'ta açık bulgu döndürmedi. Yeni güvenlik bildirimleri bu sonucu değiştirebilir.
+
+## Canlı HTTP kontrolleri
+
+Aşağıdaki komutlar veri yazmaz ve oturum gerektirmez.
+
+```powershell
+$base = 'https://ceng413-210212032.okan-uni.atptech.services'
+curl.exe -i "$base/healthz"
+curl.exe -i "$base/readyz"
+curl.exe -i "$base/api/auth/status"
+curl.exe -i "$base/api/state"
+```
+
+| İstek                  | Gözlenen sonuç                                     | Anlamı                                        |
+| ---------------------- | -------------------------------------------------- | --------------------------------------------- |
+| `GET /`                | `/login` yönlendirmesinden sonra 200               | Oturumsuz kullanıcı giriş ekranına ulaşır.    |
+| `GET /healthz`         | 200                                                | HTTP sunucusu yanıt veriyor.                  |
+| `GET /readyz`          | 200                                                | PostgreSQL üzerinden `app_meta` okunabiliyor. |
+| `GET /api/auth/status` | 200, `setupRequired=false` ve `setupAllowed=false` | İlk hesap oluşturulmuş ve kurulum kapalı.     |
+| `GET /api/state`       | 401                                                | Oturumsuz istek proje verisi alamıyor.        |
+
+## Demo aktarımı
+
+- Geçici PostgreSQL şemasında iki eşzamanlı aktarım denendi. Biri kaydetti, diğeri atlandı. Docker tekrar başlatıldığında da sayılar değişmedi.
+- Canlı sunucu çalıştırma günlüğü aktarımın tamamlandığını gösterdi. QA hesabıyla giriş yapıldı, veriler yerel paketle karşılaştırıldı ve oturum kapatıldı.
+- Proje, 9 epic, 22 gereksinim, 61 test, 5 sprint, 40 çalıştırma ve 322 etkinlik kaydı birebir eşleşti. Testler toplam 200 adım içeriyordu.
+- Dört demo üyesinin rolleri ve mevcut tek yönetici doğrulandı. İndirilen PNG dosyası kaynakla bayt düzeyinde eşleşti.
+- Yönetici ekranında 32 başarılı, 3 başarısız ve 26 bekleyen test görüldü. Toplam 61 ayrı test vardır. Aynı testin önceki denemeleri geçmişte tutulur.
+
+## Önceki bulguların takibi
+
+| VibeHub sürümü | Gözlem ve yapılan işlem                                                                                                      |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `20261212.1`   | Yerel önizleme betiğindeki iki HTTP isteği statik analizi durdurdu. Örnek veriler doğrudan geçici şemada oluşturuldu.        |
+| `20261212.2`   | İmajda npm ile gelen paketlerde 22 yüksek ve 6 orta bulgu görüldü. Üretim katmanındaki gereksiz paket yöneticisi kaldırıldı. |
+| `20261212.3`   | Taramalar geçti. İlk dağıtım ve PostgreSQL bağlantısı doğrulandı.                                                            |
+| `20261212.4`   | İlk kurulum kodu eklendi. Yerel Docker kontrolünde eksik ve yanlış kod 403, doğru kod 200, ikinci kayıt 409 döndürdü.        |
+| `20261212.5`   | Kütüphane verileri aktarıldı. Yukarıdaki karşılaştırmalar tamamlandı.                                                        |
+
+Yeni bir uyarıda VibeHub paketler ekranından etkilenen sürüm incelenir. Düzeltmeden sonra testler ve imaj taraması tekrarlanır. Sonuçlar güncel sürüm üzerinden kontrol edilir.

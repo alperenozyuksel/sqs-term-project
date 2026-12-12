@@ -1,14 +1,59 @@
-# Sunuma hazırlanırken kodu anlama sırası
+# TestDesk nasıl çalışıyor?
 
-1. **Tarayıcı ve Node.js:** Tarayıcı `public/app.js` kodunu, Node.js `server.mjs` kodunu çalıştırır. `fetch` ile aralarında JSON taşınır.
-2. **Bir kayıt örneği:** Form → `act('requirement.save', input)` → POST `/api/action` → `mutate` → `applyAction` → SQL INSERT/UPDATE → cevap → ekranın yenilenmesi.
-3. **Domain:** `domain.mjs` kullanıcı girdisini doğrular. Gereksinimin seçilen projeye ait olması gibi kurallar burada kontrol edilir. Veritabanı veya HTTP bilmeden test edilebilir.
-4. **Durum:** `aggregate` herhangi bir `fail` varsa başarısız; liste boş değil ve hepsi `pass` ise başarılı; aksi halde bekliyor döndürür. `requirementStatus`, seçili sprintteki güncel test sürümlerinin en son çalıştırmalarını birleştirir.
-5. **Geçmiş:** `run.start`, testin o anki adımlarını ve gereksinimini kopyalar. Sonradan test değişse bile eski kaydın anlamı değişmez. `run.finish`, kaydı değişikliğe kapatır.
-6. **PostgreSQL:** `store.mjs` alanları SQL sütunlarına eşler. Kullanıcı değerleri `$1`, `$2` gibi parametrelerdir; SQL metnine yapıştırılmaz. `BEGIN/COMMIT/ROLLBACK` bir işlemin ya tamamen yapılmasını ya da hiç yapılmamasını sağlar.
-7. **Çakışma:** Her değişiklik revision sayısını artırır. İki pencere eski sürümle kaydetmeye çalışırsa biri 409 alır; sessiz veri kaybı olmaz. Kilit PostgreSQL'de olduğu için iki uygulama sürecinde de çalışır.
-8. **Stateless:** Kalıcı kayıtlar Node.js belleğinde veya container diskinde bulunmaz. Uygulama yeniden başlatılınca PostgreSQL'den okunur.
-9. **Sağlık:** `/healthz` sürecin cevap verdiğini; `/readyz` veritabanına erişebildiğini söyler. Canlı olmak, istek karşılamaya hazır olmakla aynı şey değildir.
-10. **Docker/CI:** Dockerfile çalıştırma ortamını tarif eder. Non-root kullanıcı ve sabit image digest kullanılır. CI, birim/entegrasyon testlerini ve güvenlik kontrollerini her gönderimde çalıştırmak için hazırlanmıştır.
+[README](../README.md) · [Kapsam](KAPSAM.md) · [Sunum provası](SUNUM.md)
 
-Sunum denemesi: Bir gereksinim ve iki adımlı test oluştur; aktif sprinte ekle; bir adımı başarısız kaydet; panoyu göster; çalıştırmayı tamamla; yeni çalıştırmayı başarılı bitir; eski başarısız kaydın hâlâ geçmişte olduğunu göster.
+Bir öğrenci üç kitap almışken dördüncü kitap isteği kabul ediliyor. QA uzmanı bu hatayı bir test adımına kaydettiğinde sprint panosu nasıl değişiyor?
+
+## Bir sonucun izlediği yol
+
+```mermaid
+sequenceDiagram
+    participant QA as QA tarayıcısı
+    participant API as Node.js
+    participant DB as PostgreSQL
+    participant PM as Pano tarayıcısı
+    QA->>API: POST /api/action (run.step, revision)
+    API->>DB: Oturumu ve yetkiyi doğrula, sürümü denetle
+    API->>API: applyAction ile sonucu işle
+    API->>DB: Çalıştırmayı, etkinliği ve revision değerini kaydet
+    DB-->>API: COMMIT
+    API-->>QA: İşlem başarılı
+    PM->>API: GET /api/revision
+    PM->>API: Sürüm değiştiyse GET /api/state
+    API->>DB: Tutarlı durumu oku
+    API-->>PM: Güncel gereksinimler ve sprint panosu
+```
+
+1. [public/app.js](../public/app.js) içindeki `act` işlem adını, form verisini ve ekranın okuduğu `revision` değerini gönderir.
+2. [server.mjs](../server.mjs) oturum çerezini, istek kaynağını ve yazma işlemindeki CSRF belirtecini kontrol eder. Oturum yoksa 401, izin yoksa 403 döner.
+3. [store.mjs](../store.mjs) içindeki `mutate` bir veritabanı işlemi başlatır. `app_meta` satırını kilitler. [auth.mjs](../auth.mjs) kullanıcının ilgili projedeki yetkisini kontrol eder. Ekran eski bir sürümü kaydetmeye çalışırsa 409 döner.
+4. [domain.mjs](../domain.mjs) içindeki `applyAction` çalışma kaydının açık olduğunu ve adım numarasının geçerli olduğunu denetler. `results` ve `actuals` dizilerinde aynı sıradaki sonucu ve gözlemi değiştirir.
+5. `persistChanges` değişen satırları parametreli SQL ile kaydeder. Başarılı işlem `COMMIT` ile kalıcı olur. Hata durumunda `ROLLBACK` kısmi değişiklikleri geri alır.
+6. `board` her gereksinim için `requirementStatus` çağırır. `latestRun` geçerli denemeyi seçer. `runStatus` ve `aggregate` adım sonuçlarını birleştirir. Bir adımın başarısız olması bu örnekte gereksinimi başarısız yapar.
+7. Diğer açık pano yaklaşık iki saniyede bir `/api/revision` sorgular. Sürüm arttıysa veriyi yeniler. Gizli sekme, açık düzenleme penceresi veya devam eden veri girişi yenilemeyi erteleyebilir.
+
+## Veriler nerede tutuluyor?
+
+| Tablolar                            | İşlev                                                                                                                                                      |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects`, `epics`, `requirements` | Projeyi, yüksek seviyeli iş başlıklarını ve ölçülebilir kabul kriterlerini ilişkilendirir.                                                                 |
+| `test_cases`, `sprints`             | Test adımlarını ve sprint kapsamındaki gereksinim kimliklerini JSONB olarak saklar.                                                                        |
+| `test_runs`                         | Her denemenin başlangıçtaki tanımını, adımları, sonuçları ve gözlemleri ayrı bir kayıt olarak korur.                                                       |
+| `run_evidence`                      | PNG, JPEG, PDF veya TXT içeriklerini ilgili çalıştırma ve adım numarasıyla saklar. [evidence.mjs](../evidence.mjs) indirmede erişimi yeniden kontrol eder. |
+| `app_users`, `project_members`      | Kullanıcıları ve proje bazlı rolleri bağlar. Yönetici yetkisi çalışma alanı düzeyindedir.                                                                  |
+| `auth_sessions`, `login_limits`     | Oturum özetlerini ve giriş deneme sayılarını saklar.                                                                                                       |
+| `activity_events`, `app_meta`       | İşlem geçmişini, ortak değişiklik sayacını ve şema sürümünü tutar.                                                                                         |
+
+**İki farklı sürüm kavramı vardır.** `revision` iki kişinin aynı anda eski bilgiyle kayıt yapmasını engeller. Test ve gereksinim üzerindeki `version` ise eski bir test sonucunun değişen tanımı doğrulamasını önler. Örneğin kitap sınırı üçten ikiye düşerse eski başarı geçmişte görünür. Yeni kriter yeniden test edilmelidir.
+
+## Çalışma ortamı
+
+- [index.js](../index.js) sunucuyu yükler. `initialize` gerekli tabloları hazırlar. [library-import.mjs](../library-import.mjs) özel paket varsa boş çalışma alanını kontrol eder. Ancak bundan sonra sunucu istek kabul eder.
+- [db.js](../db.js) PostgreSQL bağlantılarını bir havuzda yönetir. Çalışma alanı, oturum ve dosyalar PostgreSQL'de kaldığı için pod değiştiğinde veriler korunur. Uygulamanın bu özelliğine _stateless_ denir.
+- Bir pod, VibeHub üzerinde uygulamanın çalışan örneğini barındırır. `/healthz` süreci kontrol eder. `/readyz` veritabanı sorgusu başarısızsa 503 döndürür. `SIGTERM` geldiğinde sunucu yeni istekleri durdurur, bağlantı havuzunu kapatır ve en fazla 20 saniye bekler.
+- Parolalar rastgele salt ve scrypt ile işlenir. Oturum belirtecinin SHA-256 özeti veritabanında tutulur. Oturum süresi 12 saattir. Çerez `HttpOnly` ve `SameSite=Strict` kullanır. HTTPS yapılandırmasında `Secure` da eklenir.
+- [CI](../.github/workflows/ci.yml) her push ve pull request için kodu kontrol eder. VibeHub build işlemi dağıtılabilir imajı oluşturur ve tarar. Deploy ise seçilen imajı çalıştırır.
+
+## Tasarımın sınırları
+
+Uygulama küçük ekipler için tüm çalışma alanını okur ve projeye göre filtreler. Yazmalar aynı `app_meta` satırında sıraya girer. Veri hacmi büyürse sorguları proje bazında daraltmak, geçmişi sayfalara bölmek ve kilitleri proje düzeyine taşımak gerekir. Projenin mevcut testleri yüksek trafik kapasitesini ölçmez.
