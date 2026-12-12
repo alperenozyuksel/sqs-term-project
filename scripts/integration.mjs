@@ -1,4 +1,5 @@
 // Real PostgreSQL tests in a disposable, uniquely named schema.
+import { randomBytes, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -8,6 +9,8 @@ const schema = 'sqs_test_' + Date.now();
 const port = Number(process.env.TEST_PORT || 4313);
 const base = `http://127.0.0.1:${port}`;
 const processes = [];
+const setupCode = randomBytes(32).toString('hex');
+const digest = createHash('sha256').update(setupCode).digest('hex');
 let authCookie = '',
   csrf = '';
 const credentials = {
@@ -21,12 +24,15 @@ function check(name, fn) {
   passed++;
   console.log('PASS ' + name);
 }
-async function start(p) {
+async function start(p, setupDigest = digest) {
   const child = spawn(process.execPath, ['index.js'], {
     cwd: new URL('..', import.meta.url),
     env: {
       ...process.env,
       DB_SCHEMA: schema,
+      NODE_ENV: 'production',
+      PUBLIC_ORIGIN: 'https://testdesk.example.test',
+      SETUP_CODE_SHA256: setupDigest,
       PORT: String(p),
       HOST: '127.0.0.1',
     },
@@ -75,15 +81,30 @@ try {
   await pool.query(
     `INSERT INTO ${schema}.projects(id,name) VALUES('11111111-1111-4111-8111-111111111111','Legacy project')`,
   );
+  const register = (code) =>
+    fetch(base + '/api/auth/setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://testdesk.example.test' },
+      body: JSON.stringify({ ...credentials, setupCode: code }),
+    });
+  const closedServer = await start(port, '');
+  const denied = await register(setupCode);
+  check('production setup closed without a digest', () => assert.equal(denied.status, 403));
+  await stop(closedServer);
   let app = await start(port);
   let anonymous = await fetch(base + '/api/state');
   check('anonymous project data is blocked', () => assert.equal(anonymous.status, 401));
-  const setupResponse = await fetch(base + '/api/auth/setup', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(credentials),
-  });
+  for (const code of [undefined, 'wrong']) {
+    const rejected = await register(code);
+    check('missing or invalid setup code rejected', () => assert.equal(rejected.status, 403));
+  }
+  const setupResponse = await register(setupCode);
   assert.equal(setupResponse.status, 200);
+  const afterSetup = await (await fetch(base + '/api/auth/status')).json();
+  check('setup closes after registration', () => assert.equal(afterSetup.setupAllowed, false));
+  check('HTTPS session is secure', () =>
+    assert.match(setupResponse.headers.get('set-cookie'), /; Secure/),
+  );
   const owner = await setupResponse.json();
   authCookie = setupResponse.headers.get('set-cookie').split(';')[0];
   csrf = owner.csrf;
@@ -262,7 +283,7 @@ try {
       session,
     );
   }
-  result = await post('/api/auth/setup', credentials, {});
+  result = await post('/api/auth/setup', { ...credentials, setupCode }, {});
   check('setup cannot create a second administrator', () => assert.equal(result.status, 409));
   const accounts = {};
   for (const role of ['pm', 'ba', 'qa']) {

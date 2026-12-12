@@ -105,7 +105,7 @@ Tüm proje üyeleri o projenin kayıtlarını okuyabilir. Yetkisiz yazma API'de 
 
 Şifreler scrypt (N=65536, r=8, p=2) ve rastgele salt ile hashlenir. Oturum belirteçleri veritabanında SHA-256 özetiyle saklanır; 12 saatte sona erer. Çerez HttpOnly ve SameSite=Strict'tir. HTTPS PUBLIC_ORIGIN ayarlanırsa Secure niteliği eklenir. Yazma istekleri CSRF belirteciyle doğrulanır. Giriş denemeleri hesap ve IP bazında PostgreSQL'de sınırlandırılır. IP için doğrudan soket adresi kullanılır; reverse proxy arkasında IP kotası ortak olabilir.
 
-İlk hesap kurulumu sadece bir kez yapılabilir. Yerel geliştirmede (127.0.0.1, NODE_ENV production değil, PUBLIC_ORIGIN yok) açıktır. Üretimde varsayılan kapalıdır; ilk hesabı yerelde veya kısıtlı erişim ortamında kurun. Gerekirse yalnızca özel kurulum sırasında ALLOW_SETUP=true kullanın, ardından kapatın. Kurulum ekranını ilk hesap oluşturulmadan internete açmayın.
+İlk yönetici yalnızca bir kez oluşturulabilir. Yerel geliştirmede 127.0.0.1 üzerinde PUBLIC_ORIGIN tanımlı değilse kod gerekmez. Üretimde PUBLIC_ORIGIN değerini uygulamanın HTTPS adresine ayarlayın. Güvenli bir rastgele sayı üreteciyle 32 baytlık bir kurulum kodu üretin. Kodun metin halinin SHA-256 özetini 64 küçük onaltılık karakter olarak SETUP_CODE_SHA256 değişkenine kaydedin. Kodu yalnızca ilk kayıt formuna girin. Hesap oluşunca kayıt kapanır. Sonrasında bu değişkeni kaldırabilirsiniz. ALLOW_SETUP artık kayıt açmaz.
 
 Hesap oluşturma davet e-postası göndermez. Şifre sıfırlama/e-posta doğrulaması ve MFA bu sürümde yoktur. Ekip hesabının ilk şifresi güvenli bir kanaldan kullanıcıya iletilmelidir. Test önizleme betiği yalnızca ayrı geçici şemada sahte hesaplar oluşturur; gerçek hesap parolası içermez.
 

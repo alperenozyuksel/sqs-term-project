@@ -6,7 +6,7 @@ const schema = 'sqs_ui_' + Date.now(),
   port = 4315,
   base = `http://127.0.0.1:${port}`;
 process.env.DB_SCHEMA = schema;
-process.env.ALLOW_SETUP = 'true';
+process.env.HOST = '127.0.0.1';
 const { default: pool } = await import('../db.js');
 const { initialize, getState, mutate } = await import('../store.mjs');
 const { setup, createUser, saveMember } = await import('../auth.mjs');
@@ -124,7 +124,6 @@ try {
       DB_SCHEMA: schema,
       PORT: String(port),
       HOST: '127.0.0.1',
-      ALLOW_SETUP: 'false',
     },
     stdio: ['ignore', 'pipe', 'inherit'],
   });

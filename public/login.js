@@ -8,6 +8,11 @@ try {
   setup = status.setupRequired;
   if (setup && !status.setupAllowed)
     throw Error('İlk hesap henüz oluşturulmadı. Kurulum için çalışma alanı yöneticine başvur.');
+  if (setup && status.setupCodeRequired) {
+    $('setup-code-field').hidden = false;
+    form.elements.setupCode.disabled = false;
+    form.elements.setupCode.required = true;
+  }
   if (setup) {
     $('login-title').textContent = 'İlk adımı atalım.';
     $('login-description').textContent = 'Kendi hesabını oluştur ve ekibini bir araya getir.';

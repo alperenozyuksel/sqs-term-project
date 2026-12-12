@@ -29,6 +29,14 @@
           <h2 id="login-title">Tekrar hoş geldin.</h2>
           <p id="login-description">Ekibinin kaldığı yerden devam et.</p>
           <form id="login-form" hidden>
+            <label id="setup-code-field" hidden
+              >Tek kullanımlık kurulum kodu<input
+                name="setupCode"
+                type="password"
+                autocomplete="one-time-code"
+                maxlength="128"
+                disabled
+            /></label>
             <label id="name-field" hidden
               >Ad soyad<input name="name" autocomplete="name" maxlength="100"
             /></label>

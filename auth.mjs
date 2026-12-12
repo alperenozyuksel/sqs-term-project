@@ -7,11 +7,14 @@ const fail = (message, status = 422) => {
   throw Object.assign(new Error(message), { status });
 };
 const roles = ['pm', 'ba', 'qa'];
+const localSetup = () =>
+  process.env.NODE_ENV !== 'production' &&
+  !process.env.PUBLIC_ORIGIN &&
+  (!process.env.HOST || process.env.HOST === '127.0.0.1');
 export const setupAllowed = () =>
-  process.env.ALLOW_SETUP === 'true' ||
-  (process.env.NODE_ENV !== 'production' &&
-    !process.env.PUBLIC_ORIGIN &&
-    (!process.env.HOST || process.env.HOST === '127.0.0.1'));
+  localSetup() ||
+  (process.env.PUBLIC_ORIGIN?.startsWith('https://') === true &&
+    /^[a-f0-9]{64}$/.test(process.env.SETUP_CODE_SHA256 || ''));
 let hashing = 0;
 async function key(password, salt) {
   if (hashing >= 2) fail('Sunucu meşgul. Biraz sonra yeniden deneyin.', 503);
@@ -71,7 +74,11 @@ export async function setupStatus() {
   const {
     rows: [row],
   } = await pool.query('SELECT EXISTS(SELECT 1 FROM app_users) AS configured');
-  return { setupRequired: !row.configured, setupAllowed: setupAllowed() };
+  return {
+    setupRequired: !row.configured,
+    setupAllowed: !row.configured && setupAllowed(),
+    setupCodeRequired: !row.configured && !localSetup(),
+  };
 }
 export async function transaction(fn) {
   const c = await pool.connect();
@@ -101,6 +108,17 @@ async function limit(keyValue, max) {
 }
 export async function setup(data, ip) {
   if (!setupAllowed()) fail('İlk hesap kurulumu bu ortamda kapalı.', 403);
+  if (!localSetup()) {
+    const supplied = typeof data.setupCode === 'string' ? data.setupCode.trim() : '';
+    if (
+      !supplied ||
+      !timingSafeEqual(
+        Buffer.from(sha(supplied), 'hex'),
+        Buffer.from(process.env.SETUP_CODE_SHA256, 'hex'),
+      )
+    )
+      fail('Kurulum kodu geçersiz.', 403);
+  }
   await limit('setup:' + ip, 10);
   if (!(await setupStatus()).setupRequired) fail('İlk hesap zaten oluşturuldu.', 409);
   const user = identity(data),
