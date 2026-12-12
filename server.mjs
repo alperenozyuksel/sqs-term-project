@@ -18,7 +18,10 @@ import {
   saveMember,
   setActive,
 } from './auth.mjs';
+import { importLibrary } from './library-import.mjs';
 await initialize();
+const libraryResult = await importLibrary();
+if (libraryResult) console.log('Library demo:', libraryResult);
 const port = Number(process.env.PORT || 3000);
 const headers = {
   'X-Content-Type-Options': 'nosniff',

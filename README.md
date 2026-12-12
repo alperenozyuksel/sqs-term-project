@@ -119,3 +119,7 @@ Hesap oluşturma davet e-postası göndermez. Şifre sıfırlama/e-posta doğrul
 - [Resmî Node Docker rehberi](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md)
 
 Kapsam eşlemesi: `docs/KAPSAM.md`; AI katkıları ve bilinen sınırlar: `docs/AI-KULLANIM-GUNLUGU.md`.
+
+## Kütüphane demosunu taşıma
+
+Sunucu açılışında isteğe bağlı olarak /config/library.json.gz dosyasını okur. Bu dosya yalnızca güvenilir bir kaynaktan, VibeHub hassas dosyası olarak bağlanmalıdır. Projesi olmayan ve yalnızca bir aktif yönetici hesabı bulunan boş ortamda demo, dört ekip üyesi, roller, geçmiş ve PNG kanıtları tek PostgreSQL işlemiyle eklenir. Mevcut yöneticinin hesabı korunur. Proje varsa aktarım atlanır. Doğrulama sonrasında dosya bağlantısı kaldırılabilir.
