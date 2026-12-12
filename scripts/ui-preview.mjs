@@ -1,41 +1,19 @@
 // Isolated UI review fixture. Never creates accounts in the user's real schema.
 import { spawn } from 'node:child_process';
-import { setTimeout as delay } from 'node:timers/promises';
 import { once } from 'node:events';
-import pool from '../db.js';
+
 const schema = 'sqs_ui_' + Date.now(),
   port = 4315,
   base = `http://127.0.0.1:${port}`;
+process.env.DB_SCHEMA = schema;
+process.env.ALLOW_SETUP = 'true';
+const { default: pool } = await import('../db.js');
+const { initialize, getState, mutate } = await import('../store.mjs');
+const { setup, createUser, saveMember } = await import('../auth.mjs');
+let child;
 await pool.query(`CREATE SCHEMA ${schema}`);
-const child = spawn(process.execPath, ['index.js'], {
-  cwd: new URL('..', import.meta.url),
-  env: {
-    ...process.env,
-    DB_SCHEMA: schema,
-    PORT: String(port),
-    HOST: '127.0.0.1',
-    ALLOW_SETUP: 'true',
-  },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
-let cookie = '',
-  csrf = '';
-async function post(path, input) {
-  const response = await fetch(base + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: cookie, 'X-CSRF-Token': csrf },
-    body: JSON.stringify(input),
-  });
-  const data = await response.json();
-  if (!response.ok) throw Error(data.error);
-  return { data, cookie: response.headers.get('set-cookie')?.split(';')[0] };
-}
-async function act(action, input) {
-  const state = await (await fetch(base + '/api/state', { headers: { Cookie: cookie } })).json();
-  return (await post('/api/action', { action, input, revision: state.revision })).data.entityId;
-}
 async function clean() {
-  if (child.exitCode === null && child.signalCode === null) {
+  if (child?.pid && child.exitCode === null && child.signalCode === null) {
     const end = once(child, 'exit');
     child.kill();
     await end;
@@ -45,19 +23,23 @@ async function clean() {
   await pool.end();
 }
 try {
-  for (let n = 0; n < 100; n++) {
-    try {
-      if ((await fetch(base + '/healthz')).ok) break;
-    } catch {}
-    await delay(100);
+  const {
+    rows: [context],
+  } = await pool.query('SELECT current_schema() AS name');
+  if (context.name !== schema) throw Error('Unexpected preview schema');
+  await initialize();
+  const owner = await setup(
+    {
+      name: 'Deniz Yılmaz',
+      email: 'preview@example.test',
+      password: 'Local-preview-only-2026!',
+    },
+    '127.0.0.1',
+  );
+  async function act(action, input) {
+    const { revision } = await getState(owner);
+    return (await mutate(action, input, revision, owner)).entityId;
   }
-  const owner = await post('/api/auth/setup', {
-    name: 'Deniz Yılmaz',
-    email: 'preview@example.test',
-    password: 'Local-preview-only-2026!',
-  });
-  cookie = owner.cookie;
-  csrf = owner.data.csrf;
   const p = await act('project.save', {
     name: 'Kütüphane Sistemi',
     description: 'Ödünç alma deneyimini birlikte iyileştiriyoruz.',
@@ -132,9 +114,27 @@ try {
     ['Mert Kaya', 'ba@example.test', 'ba'],
     ['Selin Aras', 'pm@example.test', 'pm'],
   ]) {
-    await post('/api/users', { name, email, password: 'Local-preview-only-2026!' });
-    await post('/api/members', { projectId: p, email, role });
+    await createUser(owner, { name, email, password: 'Local-preview-only-2026!' });
+    await saveMember(owner, { projectId: p, email, role });
   }
+  child = spawn(process.execPath, ['index.js'], {
+    cwd: new URL('..', import.meta.url),
+    env: {
+      ...process.env,
+      DB_SCHEMA: schema,
+      PORT: String(port),
+      HOST: '127.0.0.1',
+      ALLOW_SETUP: 'false',
+    },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const [message] = await Promise.race([
+    once(child.stdout, 'data', { signal: AbortSignal.timeout(15000) }),
+    once(child, 'exit').then(() => {
+      throw Error('Preview server exited during startup');
+    }),
+  ]);
+  if (!String(message).includes('TestDesk:')) throw Error('Unexpected preview startup message');
   console.log('UI fixture ready at ' + base + '; isolated schema ' + schema);
   console.log('Press Enter to stop and remove only this fixture.');
   await once(process.stdin, 'data');
