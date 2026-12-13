@@ -14,14 +14,14 @@ try {
     form.elements.setupCode.required = true;
   }
   if (setup) {
-    $('login-title').textContent = 'İlk adımı atalım.';
-    $('login-description').textContent = 'Kendi hesabını oluştur ve ekibini bir araya getir.';
+    $('login-title').textContent = 'Yönetici hesabı oluştur';
+    $('login-description').textContent = 'TestDesk çalışma alanını kur.';
     $('name-field').hidden = false;
     form.elements.name.required = true;
     form.elements.password.minLength = 12;
     form.elements.password.autocomplete = 'new-password';
     $('password-help').hidden = false;
-    $('login-submit').textContent = 'Çalışma alanını başlat →';
+    $('action').textContent = 'Hesabı oluştur';
     $('login-note').textContent = 'Mevcut projelerin bu hesaba bağlanacak. Kayıtların korunur.';
   }
   form.hidden = false;
@@ -35,7 +35,7 @@ try {
 $('toggle-password').addEventListener('click', () => {
   const show = form.elements.password.type === 'password';
   form.elements.password.type = show ? 'text' : 'password';
-  $('toggle-password').textContent = show ? 'Gizle' : 'Göster';
+  $('toggle-password').setAttribute('aria-pressed', String(show));
   $('toggle-password').setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster');
 });
 form.addEventListener('submit', async (event) => {

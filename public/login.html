@@ -4,30 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Giriş · TestDesk</title>
-    <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/modern.css" />
+    <link rel="stylesheet" href="/login.css" />
     <script type="module" src="/login.js"></script>
   </head>
-  <body class="login-page">
-    <main class="login-layout">
-      <section class="login-story" aria-label="TestDesk hakkında">
-        <a class="brand" href="/login"><span class="brand-symbol">t.</span><span>TestDesk</span></a>
-        <div class="story-content">
-          <span class="eyebrow">DAHA NET BİR ÇALIŞMA ALANI</span>
-          <h1>Birlikte planla.<br />Güvenle doğrula.</h1>
-          <p>Gereksinimler, testler ve sonuçlar.<br />Ekibinin ihtiyacı olan her şey, tek yerde.</p>
-          <div class="story-flow">
-            <span><i>01</i> Planla</span><span><i>02</i> Test et</span
-            ><span><i>03</i> Takip et</span>
-          </div>
-        </div>
-        <p class="story-footer">Daha az karmaşa. Daha fazla görünürlük.</p>
-      </section>
-      <section class="login-form-panel">
-        <div class="login-card">
-          <span class="login-kicker">ÇALIŞMA ALANIN</span>
-          <h2 id="login-title">Tekrar hoş geldin.</h2>
-          <p id="login-description">Ekibinin kaldığı yerden devam et.</p>
+  <body>
+    <main>
+      <section aria-labelledby="login-title">
+        <header>
+          <svg width="40" height="42" viewBox="0 0 40 42" aria-hidden="true">
+            <path d="M2 25 20 35 38 25v6L20 41 2 31Z" fill="#141d39" />
+            <path fill="#334cff" d="M2 11 20 1 38 11v10L20 31 2 21Z" />
+            <path d="m12 15 6 6 10-11" fill="none" stroke="white" stroke-width="3.5" /></svg
+          >TestDesk
+        </header>
+        <div class="access">
+          <h1 id="login-title">Oturum aç</h1>
+          <p id="login-description">Projelerine ve test sonuçlarına eriş.</p>
           <form id="login-form" hidden>
             <label id="setup-code-field" hidden
               >Tek kullanımlık kurulum kodu<input
@@ -41,7 +33,7 @@
               >Ad soyad<input name="name" autocomplete="name" maxlength="100"
             /></label>
             <label
-              >E-posta<input
+              >E-posta adresi<input
                 name="email"
                 type="email"
                 autocomplete="username"
@@ -49,31 +41,184 @@
                 maxlength="254"
                 placeholder="ad@ornek.com"
             /></label>
-            <label
-              >Şifre<span class="password-field"
-                ><input
+            <div>
+              <label for="password">Şifre</label>
+              <div class="password-field">
+                <input
+                  id="password"
                   name="password"
                   type="password"
                   autocomplete="current-password"
                   required
                   maxlength="128"
-                /><button type="button" id="toggle-password" aria-label="Şifreyi göster">
-                  Göster
-                </button></span
-              ></label
-            >
-            <p id="password-help" class="help" hidden>
-              En az 12 karakter kullan. Bu hesabın çalışma alanı yöneticisi olacak.
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  aria-label="Şifreyi göster"
+                  aria-pressed="false"
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                  >
+                    <path d="M2 12Q12-4 22 12Q12 28 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path class="slash" d="m3 3 18 18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <p id="password-help" hidden>
+              En az 12 karakter kullan. Bu hesap çalışma alanının yöneticisi olacak.
             </p>
             <p id="login-error" role="alert"></p>
-            <button id="login-submit" class="primary" type="submit">
-              Giriş yap <span aria-hidden="true">→</span>
+            <button id="login-submit" type="submit">
+              <span id="action">Giriş yap</span
+              ><svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M3 12h17m-7-7 7 7-7 7" />
+              </svg>
             </button>
           </form>
           <p id="login-loading" role="status">Çalışma alanı hazırlanıyor…</p>
-          <p class="login-note" id="login-note">Hesabın yoksa çalışma alanı yöneticine başvur.</p>
+          <p id="login-note">Hesabın yoksa çalışma alanı yöneticine başvur.</p>
         </div>
       </section>
+      <div class="drawing" aria-hidden="true">
+        <svg
+          viewBox="0 0 640 640"
+          fill="none"
+          stroke="#18264c"
+          stroke-width="2.3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <defs>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+              <path d="M0 6 6 0" stroke="#aebdf6" stroke-width="1.4" />
+            </pattern>
+            <path
+              id="face"
+              d="M312 0Q320 -4 328 0L521 103Q536 111 521 119L328 222Q320 226 312 222L119 119Q104 111 119 103Z"
+            />
+            <path
+              id="lip"
+              d="M112 111V131Q112 136 119 140L312 243Q320 247 328 243L521 140Q528 136 528 131V111L320 221Z"
+            />
+            <g id="pin">
+              <circle r="6" fill="white" />
+              <circle r="2" fill="#324cff" stroke="none" />
+            </g>
+            <g id="cross" stroke-width="1.6"><path d="M-7 0H7M0 -7V7" /></g>
+            <g id="terminal">
+              <ellipse cy="5" rx="14" ry="8" fill="#19264a" />
+              <ellipse rx="14" ry="8" fill="#faffff" />
+              <ellipse rx="6" ry="3" fill="#344cff" stroke="none" />
+            </g>
+          </defs>
+          <g stroke="#778ce0" stroke-width="1.4" stroke-dasharray="5 7">
+            <path
+              d="M44 100 592 392M44 390 592 98M320 13V615M112 142V464M528 146V459M67 285 570 553M570 286 67 554"
+            />
+          </g>
+          <g stroke="#6577c0">
+            <use href="#cross" x="54" y="105" />
+            <use href="#cross" x="574" y="108" />
+            <use href="#cross" x="80" y="547" />
+            <use href="#cross" x="546" y="540" />
+          </g>
+          <g stroke="#354be9" stroke-width="2.6">
+            <path
+              d="m191 396-94-50v-68l-65-35M195 430l-93 50-66-35M448 339l111-59v-54l53-28M426 472l86 46 84-45v-81"
+            />
+          </g>
+          <use href="#terminal" x="32" y="241" />
+          <use href="#terminal" x="36" y="444" />
+          <use href="#terminal" x="612" y="196" />
+          <use href="#terminal" x="596" y="390" />
+          <use href="#face" y="380" fill="url(#hatch)" stroke="none" />
+          <g transform="translate(0 317)">
+            <use href="#lip" fill="#172140" />
+            <use href="#face" fill="#fdfdff" />
+            <use
+              href="#face"
+              transform="translate(32 11) scale(.9)"
+              fill="url(#hatch)"
+              stroke="#8598d4"
+              stroke-width="1.5"
+            />
+            <path d="M340 224 397 194M340 231 397 201" stroke="#9bafff" stroke-width="2" />
+            <g stroke="#bbf857" stroke-width="5">
+              <path d="M159 151l5 3M173 159l5 3M187 167l5 3" />
+            </g>
+          </g>
+          <g stroke-dasharray="4 6" stroke="#3c53cd" stroke-width="2">
+            <path d="M145 187V428M495 187V428M320 288V522" />
+          </g>
+          <use href="#pin" x="145" y="428" />
+          <use href="#pin" x="495" y="428" />
+          <use href="#pin" x="320" y="522" />
+          <g transform="translate(0 193)">
+            <use href="#lip" fill="#1f35c8" />
+            <path d="M320 220v25L521 140Q528 136 528 131V111Z" fill="#14287e" />
+            <use href="#face" fill="#4054ff" />
+            <g stroke="#aabaff" stroke-width="1.6">
+              <path d="M164 108 318 190 471 109M190 105 318 173 449 103M219 103 318 156 418 103" />
+              <path d="M210 152v-19M430 152v-22" />
+            </g>
+            <g stroke="#e5edff" stroke-width="3">
+              <path d="M168 151v9M177 156v9M186 161v9M195 166v9M204 171v9M213 176v9M222 181v9" />
+            </g>
+            <path d="M430 173l59-31v9l-59 31Z" fill="#0e1738" stroke="#657dfe" stroke-width="1" />
+          </g>
+          <g transform="translate(0 62)">
+            <use href="#lip" fill="#c1cfff" />
+            <path d="M320 220v25L521 140Q528 136 528 131V111Z" fill="#869eff" />
+            <use href="#face" fill="white" />
+            <g transform="matrix(.89 .475 -.89 .475 320 0)">
+              <rect
+                x="19"
+                y="20"
+                width="196"
+                height="194"
+                rx="10"
+                fill="#eef2ff"
+                stroke="#8799d2"
+                stroke-width="1.5"
+              />
+              <path d="M20 58H214" stroke="#8799d2" stroke-width="1.5" />
+              <g fill="#354bfb" stroke="none">
+                <circle cx="37" cy="39" r="5" />
+                <circle cx="53" cy="39" r="5" />
+                <circle cx="69" cy="39" r="5" />
+              </g>
+              <g stroke="#98a9e6" stroke-width="6">
+                <path d="M150 96h42M150 119h32M150 142h42M150 165h23" />
+              </g>
+              <rect x="39" y="86" width="91" height="94" rx="13" fill="#17254b" />
+              <rect x="34" y="80" width="91" height="94" rx="13" fill="#baff60" />
+            </g>
+            <path d="m254 97 17 13 32-24" stroke-width="9" />
+          </g>
+          <g stroke="#314aff" stroke-width="4">
+            <path d="M116 64l19 22M95 98l26 9M155 50l4 22M510 566l16 19M536 558l19 10" />
+          </g>
+        </svg>
+      </div>
     </main>
   </body>
 </html>

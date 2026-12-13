@@ -625,173 +625,12 @@ dialog label {
   gap: 10px;
   flex-wrap: wrap;
 }
-.login-page {
-  background: #fff;
-}
-.login-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  max-width: none;
-  padding: 0;
-  min-height: 100vh;
-  margin: 0;
-}
-.login-story {
-  background: #f0effa;
-  display: flex;
-  flex-direction: column;
-  padding: 50px 60px;
-  position: relative;
-  overflow: hidden;
-}
-.login-story:after {
-  content: '';
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  border: 1px solid #e3e0f4;
-  border-radius: 50%;
-  right: -220px;
-  bottom: -260px;
-  box-shadow:
-    0 0 0 65px #e9e6f54d,
-    0 0 0 130px #e9e6f526;
-  pointer-events: none;
-}
-.login-story .brand {
-  margin: 0;
-}
-.story-content {
-  margin: auto 0;
-  padding: 70px 0;
-  z-index: 1;
-}
-.story-content h1 {
-  font-size: clamp(2.2rem, 4vw, 3.5rem);
-  line-height: 1.16;
-  letter-spacing: -2px;
-  margin: 20px 0;
-  color: #302e4a;
-  font-weight: 600;
-}
-.story-content > p {
-  font-size: 1rem;
-  color: #8b86a4;
-  line-height: 1.85;
-}
-.story-flow {
-  display: flex;
-  gap: 26px;
-  margin-top: 42px;
-  color: #827d9d;
-  font-size: 0.78rem;
-}
-.story-flow i {
-  font-style: normal;
-  display: block;
-  margin-bottom: 8px;
-  color: #aaa3c6;
-  font-size: 0.66rem;
-}
-.story-footer {
-  font-size: 0.74rem;
-  color: #a19ab9;
-}
-.login-form-panel {
-  display: grid;
-  place-items: center;
-  padding: 55px 35px;
-}
-.login-card {
-  width: 100%;
-  max-width: 360px;
-}
-.login-kicker {
-  font-size: 0.64rem;
-  color: #a1a3b3;
-  letter-spacing: 1.5px;
-}
-.login-card h2 {
-  font-size: 1.85rem;
-  font-weight: 600;
-  letter-spacing: -1px;
-  margin: 13px 0 9px;
-}
-.login-card > p {
-  color: #979aab;
-  font-size: 0.87rem;
-}
-.login-card form {
-  margin-top: 34px;
-  display: grid;
-  gap: 20px;
-}
-.login-card label {
-  font-size: 0.8rem;
-  color: #6f7387;
-  gap: 9px;
-}
-.login-card input {
-  min-height: 47px;
-  background: #fafbfe;
-}
-.password-field {
-  position: relative;
-  display: block;
-}
-.password-field input {
-  padding-right: 70px;
-}
-.password-field button {
-  position: absolute;
-  right: 7px;
-  top: 5px;
-  border: 0;
-  background: none;
-  color: #9a96b2;
-  font-size: 0.7rem;
-  padding: 10px 7px;
-}
-.login-card .primary {
-  width: 100%;
-  min-height: 47px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.85rem;
-}
-.login-note {
-  margin-top: 28px !important;
-  font-size: 0.74rem !important;
-  line-height: 1.7;
-}
-.login-card .help {
-  font-size: 0.73rem;
-  color: #9295a6;
-}
-#login-error {
-  color: #bd5d70;
-  font-size: 0.8rem;
-  margin: 0;
-}
-#login-error:empty {
-  display: none;
-}
-.login-card [hidden] {
-  display: none !important;
-}
 @media (max-width: 1100px) {
   .shell {
     grid-template-columns: 205px minmax(0, 1fr);
   }
   .workspace main {
     padding: 28px 24px;
-  }
-  .login-story {
-    padding: 40px;
-  }
-  .story-flow {
-    gap: 18px;
   }
   .onboarding {
     grid-template-columns: 1fr;
@@ -896,35 +735,12 @@ dialog label {
   .team-intro article {
     padding: 14px;
   }
-  .login-layout {
-    grid-template-columns: 1fr;
-  }
-  .login-story {
-    padding: 25px 26px;
-    background: #f5f4fc;
-  }
-  .story-content,
-  .story-footer {
-    display: none;
-  }
-  .login-form-panel {
-    padding: 48px 25px;
-    align-items: start;
-  }
-  .login-card {
-    max-width: 400px;
-  }
   .topbar .quiet-help {
     display: none;
   }
 }
 
 /* Keep supporting text legible on light surfaces. */
-.login-card > p,
-.login-card .help,
-.story-content > p,
-.story-footer,
-.login-kicker,
 .page-heading p,
 .metric small,
 .req-card p,
@@ -933,7 +749,6 @@ dialog label {
 .detail-list dt,
 .footer,
 .team-intro p,
-.login-card label,
 .progress-text {
   color: #71758a;
 }

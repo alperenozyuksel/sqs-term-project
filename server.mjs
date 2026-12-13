@@ -34,6 +34,7 @@ const files = {
   '/app.js': ['app.js', 'text/javascript'],
   '/style.css': ['style.css', 'text/css'],
   '/login': ['login.html', 'text/html'],
+  '/login.css': ['login.css', 'text/css'],
   '/login.js': ['login.js', 'text/javascript'],
   '/modern.css': ['modern.css', 'text/css'],
 };
