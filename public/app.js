@@ -1,11 +1,12 @@
+import { initLanguage, language, locale, tr, count, message } from './i18n.mjs';
 let session,
   teamData = null;
-const roleNames = {
-  admin: 'Çalışma alanı yöneticisi',
-  pm: 'Proje yöneticisi',
-  ba: 'İş analisti',
-  qa: 'QA analisti',
-};
+const roleNames = () => ({
+  admin: tr('Çalışma alanı yöneticisi'),
+  pm: tr('Proje yöneticisi'),
+  ba: tr('İş analisti'),
+  qa: tr('QA analisti'),
+});
 const currentRole = () => (state?.user?.isAdmin ? 'admin' : state?.memberships?.[projectId]);
 function can(action) {
   const role = currentRole();
@@ -49,9 +50,9 @@ async function api(url, options = {}) {
   const data = await response.json();
   if (response.status === 401) {
     location.replace('/login');
-    throw Error('Oturum sona erdi.');
+    throw Error(tr('Oturum sona erdi.'));
   }
-  if (!response.ok) throw Error(data.error || 'İşlem tamamlanamadı.');
+  if (!response.ok) throw Error(message(data.error) || tr('İşlem tamamlanamadı.'));
   return data;
 }
 let state,
@@ -72,20 +73,20 @@ const $ = (id) => document.getElementById(id),
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
     );
-const statusText = {
-  waiting: 'Test bekliyor',
-  pass: 'Doğrulandı',
-  fail: 'Başarısız',
-  planned: 'Planlandı',
-  active: 'Aktif',
-  completed: 'Tamamlandı',
-  running: 'Devam ediyor',
-  high: 'Yüksek',
-  medium: 'Orta',
-  low: 'Düşük',
-};
+const statusText = () => ({
+  waiting: tr('Test bekliyor'),
+  pass: tr('Doğrulandı'),
+  fail: tr('Başarısız'),
+  planned: tr('Planlandı'),
+  active: tr('Aktif'),
+  completed: tr('Tamamlandı'),
+  running: tr('Devam ediyor'),
+  high: tr('Yüksek'),
+  medium: tr('Orta'),
+  low: tr('Düşük'),
+});
 const badge = (value, test = false) =>
-  `<span class="badge ${esc(value)}">${test && value === 'pass' ? 'Başarılı' : statusText[value] || esc(value)}</span>`;
+  `<span class="badge ${esc(value)}">${test && value === 'pass' ? tr('Başarılı') : statusText()[value] || esc(value)}</span>`;
 const btn = (label, action, id = '', cls = '') =>
   buttonAllowed(action)
     ? `<button type="button" class="${cls}" data-action="${action}" data-id="${esc(id)}">${label}</button>`
@@ -96,7 +97,7 @@ const owned = (kind) => state[kind].filter((x) => x.projectId === projectId),
   sprint = () => find('sprints', sprintId);
 const when = (x) =>
   x
-    ? new Date(x).toLocaleString('tr-TR', {
+    ? new Date(x).toLocaleString(locale(), {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
@@ -120,9 +121,9 @@ async function refresh(renderNow = true) {
   const r = await fetch('/api/state');
   if (r.status === 401) {
     location.replace('/login');
-    throw Error('Oturum sona erdi.');
+    throw Error(tr('Oturum sona erdi.'));
   }
-  if (!r.ok) throw Error('Sunucuya ulaşılamadı.');
+  if (!r.ok) throw Error(tr('Sunucuya ulaşılamadı.'));
   state = await r.json();
   if (!projectId || !project()) {
     let recent;
@@ -151,33 +152,33 @@ async function act(action, input) {
     const data = await r.json();
     if (r.status === 401) {
       location.replace('/login');
-      throw Error('Oturum sona erdi.');
+      throw Error(tr('Oturum sona erdi.'));
     }
     if (!r.ok) {
       if (r.status === 409) await refresh(false);
-      throw Error(data.error);
+      throw Error(message(data.error));
     }
     await refresh(false);
-    notify(data.message);
+    notify(message(data.message));
     return data;
   } finally {
     mutating = false;
   }
 }
-const menus = [
-  ['history', '◷', 'Geçmiş'],
-  ['team', '♧', 'Ekip'],
+const menus = () => [
+  ['history', '◷', tr('Geçmiş')],
+  ['team', '♧', tr('Ekip')],
 ];
 function sprintSelect(options = owned('sprints')) {
   if (!options.length) {
     const message =
-      page === 'requirements' && reqFilter.epic ? 'Bağlı sprint yok' : 'Henüz sprint yok';
+      page === 'requirements' && reqFilter.epic ? tr('Bağlı sprint yok') : tr('Henüz sprint yok');
     return `<label>Sprint<select id="sprint-select" disabled><option value="">${message}</option></select></label>`;
   }
   return `<label>Sprint<select id="sprint-select">${options
     .map(
       (s) =>
-        `<option value="${s.id}" ${s.id === sprintId ? 'selected' : ''}>${esc(s.name)} · ${statusText[s.state]}</option>`,
+        `<option value="${s.id}" ${s.id === sprintId ? 'selected' : ''}>${esc(s.name)} · ${statusText()[s.state]}</option>`,
     )
     .join('')}</select></label>`;
 }
@@ -230,9 +231,9 @@ function render() {
     .map((x) => x[0])
     .slice(0, 2)
     .join('')
-    .toUpperCase();
-  $('account-type').textContent = state.user.isAdmin ? 'Yönetici' : 'Ekip üyesi';
-  $('current-role').textContent = roleNames[currentRole()] || 'Henüz proje atanmamış';
+    .toLocaleUpperCase(locale());
+  $('account-type').textContent = state.user.isAdmin ? tr('Yönetici') : tr('Ekip üyesi');
+  $('current-role').textContent = roleNames()[currentRole()] || tr('Henüz proje atanmamış');
   document.querySelector('.create-project').hidden = !state.user.canCreateProjects || !project();
   $('back-tree').hidden = page === 'tree';
   $('project').hidden = !project();
@@ -240,10 +241,10 @@ function render() {
   $('project').innerHTML = state.projects
     .map(
       (p) =>
-        `<option value="${p.id}" ${p.id === projectId ? 'selected' : ''}>${esc(p.name)}${p.archived ? ' · Arşiv' : ''}</option>`,
+        `<option value="${p.id}" ${p.id === projectId ? 'selected' : ''}>${esc(p.name)}${p.archived ? ' ' + tr('· Arşiv') : ''}</option>`,
     )
     .join('');
-  $('navigation').innerHTML = menus
+  $('navigation').innerHTML = menus()
     .map(
       ([key, icon, label]) =>
         `<button type="button" data-page="${key}" class="${page === key ? 'active' : ''}" ${page === key ? 'aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon}</span>${label}</button>`,
@@ -266,18 +267,18 @@ function render() {
   };
   if (!project() && page !== 'coverage' && page !== 'team') {
     $('content').innerHTML = heading(
-      'Çalışma alanı',
-      state.user.isAdmin ? 'İlk projenizi oluşturun' : 'Ekibine katılmaya hazırsın',
+      tr('Çalışma alanı'),
+      state.user.isAdmin ? tr('İlk projenizi oluşturun') : tr('Ekibine katılmaya hazırsın'),
       state.user.isAdmin
-        ? 'İlk projeni oluştur, ekibini davet et ve çalışmaya başla.'
-        : 'Yöneticin seni bir projeye eklediğinde çalışma alanın burada görünecek.',
-      btn('Proje oluştur', 'new-project', '', 'primary'),
+        ? tr('İlk projeni oluştur, ekibini davet et ve çalışmaya başla.')
+        : tr('Yöneticin seni bir projeye eklediğinde çalışma alanın burada görünecek.'),
+      btn(tr('Proje oluştur'), 'new-project', '', 'primary'),
     );
     return;
   }
   $('content').innerHTML =
     (project()?.archived
-      ? '<div class="archive-banner">Bu proje arşivde. Kayıtları inceleyebilirsin; değişiklik için Proje ve epicler bölümünden geri aç.</div>'
+      ? `<div class="archive-banner">${tr('Bu proje arşivde. Kayıtları inceleyebilirsin; değişiklik için Proje ve epicler bölümünden geri aç.')}</div>`
       : '') + (views[page] || dashboard)();
   const mapArea = $('map-area');
   if (mapArea) bindMapPan(mapArea);
@@ -307,11 +308,11 @@ function dashboard() {
   if (!owned('sprints').length)
     return (
       heading(
-        'Başlangıç',
+        tr('Başlangıç'),
         project().name,
-        'Birkaç küçük adımla ekibinin çalışma alanını hazırla.',
+        tr('Birkaç küçük adımla ekibinin çalışma alanını hazırla.'),
       ) +
-      `<div class="onboarding"><article><span class="step-index">01 / PLANLA</span><h2>Çerçeveyi belirle</h2><p>Projeyi epiklere ayır. Ardından neyin yapılacağını kabul kriterleriyle tanımla.</p>${btn('Proje ve epicler', 'goto-projects')}</article><article><span class="step-index">02 / TASARLA</span><h2>Testlerini hazırla</h2><p>Gereksinimleri test senaryolarına bağla. İşlemleri ve beklenen sonuçları yaz.</p>${btn('Gereksinimler', 'goto-requirements')}</article><article><span class="step-index">03 / BAŞLA</span><h2>İlk sprintini aç</h2><p>Kapsamı belirle ve sprinti aktifleştir. Sonuçlar burada görünmeye başlayacak.</p>${btn('Sprint oluştur', 'new-sprint', '', 'primary')}</article></div>`
+      `<div class="onboarding"><article><span class="step-index">${tr('01 / PLANLA')}</span><h2>${tr('Çerçeveyi belirle')}</h2><p>${tr('Projeyi epiklere ayır. Ardından neyin yapılacağını kabul kriterleriyle tanımla.')}</p>${btn(tr('Proje ve epicler'), 'goto-projects')}</article><article><span class="step-index">${tr('02 / TASARLA')}</span><h2>${tr('Testlerini hazırla')}</h2><p>${tr('Gereksinimleri test senaryolarına bağla. İşlemleri ve beklenen sonuçları yaz.')}</p>${btn(tr('Gereksinimler'), 'goto-requirements')}</article><article><span class="step-index">${tr('03 / BAŞLA')}</span><h2>${tr('İlk sprintini aç')}</h2><p>${tr('Kapsamı belirle ve sprinti aktifleştir. Sonuçlar burada görünmeye başlayacak.')}</p>${btn(tr('Sprint oluştur'), 'new-sprint', '', 'primary')}</article></div>`
     );
 
   const rows = state.boards[sprintId] || [],
@@ -319,38 +320,38 @@ function dashboard() {
     failed = rows.filter((x) => x.status === 'fail').length;
   return (
     heading(
-      'Canlı kalite görünümü',
-      sprint()?.name || 'İlk sprintini oluştur',
-      sprint()?.goal || 'Gereksinimleri bir sprinte ekleyerek kalite durumlarını takip et.',
-      btn('Test çalıştır', 'new-run', '', 'primary'),
+      tr('Canlı kalite görünümü'),
+      sprint()?.name || tr('İlk sprintini oluştur'),
+      sprint()?.goal || tr('Gereksinimleri bir sprinte ekleyerek kalite durumlarını takip et.'),
+      btn(tr('Test çalıştır'), 'new-run', '', 'primary'),
     ) +
-    `<div class="toolbar">${sprintSelect()}<span class="role">PM · İş analisti · QA</span></div>` +
-    `<div class="metrics"><div class="metric"><span>Sprint kapsamı</span><strong>${rows.length}</strong><small>Gereksinim</small></div><div class="metric"><span>Doğrulanan</span><strong class="good">${passed}</strong><small>Bütün güncel testleri başarılı</small></div><div class="metric"><span>Başarısız</span><strong class="bad">${failed}</strong><small>En az bir başarısız test</small></div><div class="metric"><span>Test bekleyen</span><strong>${rows.length - passed - failed}</strong><small>Henüz doğrulanmamış gereksinim</small></div></div><div class="progress-text"><span>Gereksinim doğrulama oranı</span><span>${rows.length ? Math.round((passed / rows.length) * 100) : 0}%</span></div><div class="progress"><div id="board-progress"></div></div><div class="board">${[
+    `<div class="toolbar">${sprintSelect()}<span class="role">${tr('PM · İş analisti · QA')}</span></div>` +
+    `<div class="metrics"><div class="metric"><span>${tr('Sprint kapsamı')}</span><strong>${rows.length}</strong><small>${tr('Gereksinim')}</small></div><div class="metric"><span>${tr('Doğrulanan')}</span><strong class="good">${passed}</strong><small>${tr('Bütün güncel testleri başarılı')}</small></div><div class="metric"><span>${tr('Başarısız')}</span><strong class="bad">${failed}</strong><small>${tr('En az bir başarısız test')}</small></div><div class="metric"><span>${tr('Test bekleyen')}</span><strong>${rows.length - passed - failed}</strong><small>${tr('Henüz doğrulanmamış gereksinim')}</small></div></div><div class="progress-text"><span>${tr('Gereksinim doğrulama oranı')}</span><span>${rows.length ? Math.round((passed / rows.length) * 100) : 0}%</span></div><div class="progress"><div id="board-progress"></div></div><div class="board">${[
       'waiting',
       'fail',
       'pass',
     ]
       .map(
         (status) =>
-          `<section class="board-column"><h3>${statusText[status]} <span class="board-count">${rows.filter((r) => r.status === status).length}</span></h3>${
+          `<section class="board-column"><h3>${statusText()[status]} <span class="board-count">${rows.filter((r) => r.status === status).length}</span></h3>${
             rows
               .filter((r) => r.status === status)
               .map(
                 (r) =>
-                  `<article class="req-card"><div class="meta"><span class="code">${r.code}</span>${badge(r.priority)}</div><h3>${esc(r.title)}</h3><p>${esc(find('epics', r.epicId)?.title)} · ${r.testCount} bağlı test</p>${btn('Gereksinimi aç', 'open-req', r.id, 'small')}</article>`,
+                  `<article class="req-card"><div class="meta"><span class="code">${r.code}</span>${badge(r.priority)}</div><h3>${esc(r.title)}</h3><p>${esc(find('epics', r.epicId)?.title)} · ${count(r.testCount, 'bağlı test')}</p>${btn(tr('Gereksinimi aç'), 'open-req', r.id, 'small')}</article>`,
               )
-              .join('') || '<div class="empty">Bu durumda kayıt yok.</div>'
+              .join('') || `<div class="empty">${tr('Bu durumda kayıt yok.')}</div>`
           }</section>`,
       )
       .join(
         '',
-      )}</div><section class="panel" style="margin-top:20px"><div class="panel-heading"><h2>Son test çalıştırmaları</h2>${btn('Tümünü gör', 'page-runs', '', 'ghost')}</div>${runTable(owned('runs').slice(-4).reverse())}</section>`
+      )}</div><section class="panel" style="margin-top:20px"><div class="panel-heading"><h2>${tr('Son test çalıştırmaları')}</h2>${btn(tr('Tümünü gör'), 'page-runs', '', 'ghost')}</div>${runTable(owned('runs').slice(-4).reverse())}</section>`
   );
 }
 function reqTable(rows) {
   return rows.length
-    ? `<div class="table-wrap"><table><thead><tr><th>Gereksinim</th><th>Epic</th><th>Öncelik</th><th>Seçili sprint</th><th>Bağlı test</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td><span class="code">${r.code} · v${r.version}</span><strong>${btn(esc(r.title), 'open-req', r.id, 'table-title')}</strong></td><td>${esc(find('epics', r.epicId)?.title)}</td><td>${badge(r.priority)}</td><td>${sprint()?.requirementIds.includes(r.id) ? badge(reqStatus(r.id)) : '<span class="muted">Kapsam dışında</span>'}</td><td>${owned('tests').filter((t) => t.requirementId === r.id && !t.archived).length}</td><td>${btn('Düzenle', 'edit-requirement', r.id, 'small')}</td></tr>`).join('')}</tbody></table></div>`
-    : empty('Gereksinim bulunamadı', 'Yeni bir gereksinim ekle veya filtreleri değiştir.');
+    ? `<div class="table-wrap"><table><thead><tr><th>${tr('Gereksinim')}</th><th>Epic</th><th>${tr('Öncelik')}</th><th>${tr('Seçili sprint')}</th><th>${tr('Bağlı test')}</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td><span class="code">${r.code} · v${r.version}</span><strong>${btn(esc(r.title), 'open-req', r.id, 'table-title')}</strong></td><td>${esc(find('epics', r.epicId)?.title)}</td><td>${badge(r.priority)}</td><td>${sprint()?.requirementIds.includes(r.id) ? badge(reqStatus(r.id)) : `<span class="muted">${tr('Kapsam dışında')}</span>`}</td><td>${owned('tests').filter((t) => t.requirementId === r.id && !t.archived).length}</td><td>${btn(tr('Düzenle'), 'edit-requirement', r.id, 'small')}</td></tr>`).join('')}</tbody></table></div>`
+    : empty(tr('Gereksinim bulunamadı'), tr('Yeni bir gereksinim ekle veya filtreleri değiştir.'));
 }
 function readRequirementFilters() {
   reqFilter = {
@@ -374,19 +375,21 @@ function requirements() {
     (r) =>
       (!reqFilter.search ||
         `${r.title} ${r.code} ${r.criteria}`
-          .toLocaleLowerCase('tr')
-          .includes(reqFilter.search.toLocaleLowerCase('tr'))) &&
+          .toLocaleLowerCase(locale())
+          .includes(reqFilter.search.toLocaleLowerCase(locale()))) &&
       (!reqFilter.status ||
         (sprint()?.requirementIds.includes(r.id) && reqStatus(r.id) === reqFilter.status)),
   );
   return (
     heading(
-      'İş analisti',
-      'Gereksinimler',
-      'Her gereksinim bir epic altında tanımlanır; kabul kriterleri testlerin neyi doğrulayacağını belirler.',
-      btn('Gereksinim ekle', 'new-requirement', '', 'primary'),
+      tr('İş analisti'),
+      tr('Gereksinimler'),
+      tr(
+        'Her gereksinim bir epic altında tanımlanır; kabul kriterleri testlerin neyi doğrulayacağını belirler.',
+      ),
+      btn(tr('Gereksinim ekle'), 'new-requirement', '', 'primary'),
     ) +
-    `<div class="toolbar"><label class="search">Ara<input id="req-search" value="${esc(reqFilter.search)}" placeholder="Başlık, kod veya kabul kriteri"></label><label>Epic<select id="req-epic"><option value="">Tüm epicler</option>${owned(
+    `<div class="toolbar"><label class="search">${tr('Ara')}<input id="req-search" value="${esc(reqFilter.search)}" placeholder="${tr('Başlık, kod veya kabul kriteri')}"></label><label>Epic<select id="req-epic"><option value="">${tr('Tüm epicler')}</option>${owned(
       'epics',
     )
       .map(
@@ -395,22 +398,22 @@ function requirements() {
       )
       .join(
         '',
-      )}</select></label><label>Durum<select id="req-status"><option value="">Tüm durumlar</option>${['waiting', 'fail', 'pass'].map((v) => `<option value="${v}" ${reqFilter.status === v ? 'selected' : ''}>${statusText[v]}</option>`).join('')}</select></label>${sprintSelect(options)}${btn('Filtrele', 'filter-req')}</div><section class="panel">${reqTable(rows)}</section>`
+      )}</select></label><label>${tr('Durum')}<select id="req-status"><option value="">${tr('Tüm durumlar')}</option>${['waiting', 'fail', 'pass'].map((v) => `<option value="${v}" ${reqFilter.status === v ? 'selected' : ''}>${statusText()[v]}</option>`).join('')}</select></label>${sprintSelect(options)}${btn(tr('Filtrele'), 'filter-req')}</div><section class="panel">${reqTable(rows)}</section>`
   );
 }
 function requirement() {
   const r = find('requirements', selectedReq);
-  if (!r) return empty('Gereksinim bulunamadı');
+  if (!r) return empty(tr('Gereksinim bulunamadı'));
   const ts = owned('tests').filter((t) => t.requirementId === r.id);
   return (
     heading(
       `${r.code} · ${find('epics', r.epicId)?.title || ''}`,
       r.title,
-      'Tanım, bağlı testler ve çalıştırma sonuçları aynı kayıtta.',
-      btn('Düzenle', 'edit-requirement', r.id) +
-        btn('Test ekle', 'new-test-for', r.id, 'primary'),
+      tr('Tanım, bağlı testler ve çalıştırma sonuçları aynı kayıtta.'),
+      btn(tr('Düzenle'), 'edit-requirement', r.id) +
+        btn(tr('Test ekle'), 'new-test-for', r.id, 'primary'),
     ) +
-    `<div class="split"><section class="panel"><h2>Kabul kriterleri</h2><dl class="detail-list"><div><dt>Açıklama</dt><dd>${esc(r.description || '—')}</dd></div><div><dt>Kabul koşulları</dt><dd>${esc(r.criteria)}</dd></div></dl><div class="chips"><span>Tanım sürümü: ${r.version}</span><span>Öncelik: ${statusText[r.priority]}</span></div></section><section class="panel"><h2>İzlenebilirlik</h2><dl class="detail-list"><div><dt>Proje</dt><dd>${esc(project().name)}</dd></div><div><dt>Epic</dt><dd>${esc(find('epics', r.epicId)?.title)}</dd></div><div><dt>Seçili sprint</dt><dd>${esc(sprint()?.name || 'Yok')} · ${sprint()?.requirementIds.includes(r.id) ? badge(reqStatus(r.id)) : 'Kapsam dışında'}</dd></div></dl></section></div><section class="panel"><div class="panel-heading"><h2>Bağlı test senaryoları</h2></div>${testTable(ts)}</section><section class="panel"><h2>Bu gereksinimin çalıştırma geçmişi</h2>${runTable(
+    `<div class="split"><section class="panel"><h2>${tr('Kabul kriterleri')}</h2><dl class="detail-list"><div><dt>${tr('Açıklama')}</dt><dd>${esc(r.description || '—')}</dd></div><div><dt>${tr('Kabul koşulları')}</dt><dd>${esc(r.criteria)}</dd></div></dl><div class="chips"><span>${tr('Tanım sürümü:')} ${r.version}</span><span>${tr('Öncelik:')} ${statusText()[r.priority]}</span></div></section><section class="panel"><h2>${tr('İzlenebilirlik')}</h2><dl class="detail-list"><div><dt>${tr('Proje')}</dt><dd>${esc(project().name)}</dd></div><div><dt>Epic</dt><dd>${esc(find('epics', r.epicId)?.title)}</dd></div><div><dt>${tr('Seçili sprint')}</dt><dd>${esc(sprint()?.name || tr('Yok'))} · ${sprint()?.requirementIds.includes(r.id) ? badge(reqStatus(r.id)) : tr('Kapsam dışında')}</dd></div></dl></section></div><section class="panel"><div class="panel-heading"><h2>${tr('Bağlı test senaryoları')}</h2></div>${testTable(ts)}</section><section class="panel"><h2>${tr('Bu gereksinimin çalıştırma geçmişi')}</h2>${runTable(
       owned('runs')
         .filter((x) => x.requirementId === r.id)
         .reverse(),
@@ -419,48 +422,55 @@ function requirement() {
 }
 function testTable(rows) {
   return rows.length
-    ? `<div class="table-wrap"><table><thead><tr><th>Test senaryosu</th><th>Gereksinim</th><th>Adım</th><th>İşlemler</th></tr></thead><tbody>${rows.map((t) => `<tr><td><span class="code">${t.code} · v${t.version}${t.archived ? ' · ARŞİV' : ''}</span><strong>${esc(t.title)}</strong><small>${esc(t.precondition || 'Ön koşul belirtilmedi')}</small></td><td>${esc(find('requirements', t.requirementId)?.code)}<small>${esc(find('requirements', t.requirementId)?.title)}</small></td><td>${t.steps.length}</td><td><div class="actions">${btn('Düzenle', 'edit-test', t.id, 'small')}${btn('Kopyala', 'copy-test', t.id, 'small')}${btn(t.archived ? 'Geri aç' : 'Arşivle', 'archive-test', t.id, 'small')}${!t.archived ? btn('Çalıştır', 'start-test', t.id, 'primary small') : ''}</div></td></tr>`).join('')}</tbody></table></div>`
-    : empty('Henüz test senaryosu yok', 'Gereksinime bağlı bir test oluştur.');
+    ? `<div class="table-wrap"><table><thead><tr><th>${tr('Test senaryosu')}</th><th>${tr('Gereksinim')}</th><th>${tr('Adımlar')}</th><th>${tr('İşlemler')}</th></tr></thead><tbody>${rows.map((t) => `<tr><td><span class="code">${t.code} · v${t.version}${t.archived ? ' ' + tr('· ARŞİV') : ''}</span><strong>${esc(t.title)}</strong><small>${esc(t.precondition || tr('Ön koşul belirtilmedi'))}</small></td><td>${esc(find('requirements', t.requirementId)?.code)}<small>${esc(find('requirements', t.requirementId)?.title)}</small></td><td>${t.steps.length}</td><td><div class="actions">${btn(tr('Düzenle'), 'edit-test', t.id, 'small')}${btn(tr('Kopyala'), 'copy-test', t.id, 'small')}${btn(t.archived ? tr('Geri aç') : tr('Arşivle'), 'archive-test', t.id, 'small')}${!t.archived ? btn(tr('Çalıştır'), 'start-test', t.id, 'primary small') : ''}</div></td></tr>`).join('')}</tbody></table></div>`
+    : empty(tr('Henüz test senaryosu yok'), tr('Gereksinime bağlı bir test oluştur.'));
 }
 function tests() {
   return (
     heading(
-      'QA · Test tasarımı',
-      'Test senaryoları',
-      'Beklenen sonuçları yaz, adımları sırala ve aynı senaryoyu her düzeltmeden sonra yeniden çalıştır.',
-      btn('Test senaryosu ekle', 'new-test', '', 'primary'),
+      tr('QA · Test tasarımı'),
+      tr('Test senaryoları'),
+      tr(
+        'Beklenen sonuçları yaz, adımları sırala ve aynı senaryoyu her düzeltmeden sonra yeniden çalıştır.',
+      ),
+      btn(tr('Test senaryosu ekle'), 'new-test', '', 'primary'),
     ) + `<section class="panel">${testTable(owned('tests'))}</section>`
   );
 }
 function sprints() {
   return (
     heading(
-      'Proje yöneticisi',
-      'Sprintler',
-      'Kapsamı seç, çalışma dönemini başlat ve tamamlanan dönemi kapat.',
-      btn('Sprint oluştur', 'new-sprint', '', 'primary'),
+      tr('Proje yöneticisi'),
+      tr('Sprintler'),
+      tr('Kapsamı seç, çalışma dönemini başlat ve tamamlanan dönemi kapat.'),
+      btn(tr('Sprint oluştur'), 'new-sprint', '', 'primary'),
     ) +
     owned('sprints')
       .map(
         (sp) =>
-          `<section class="panel sprint-card"><div><div class="actions"><h2>${esc(sp.name)}</h2>${badge(sp.state)}</div><p>${esc(sp.goal || 'Sprint hedefi belirtilmedi')}</p><div class="chips"><span>${esc(sp.start)} – ${esc(sp.end)}</span><span>${sp.requirementIds.length} gereksinim</span><span>${owned('runs').filter((r) => r.sprintId === sp.id).length} çalıştırma</span></div></div><div class="actions">${btn('Kapsamı ve durumu düzenle', 'edit-sprint', sp.id)}${btn('Panoyu aç', 'open-sprint', sp.id, 'primary')}</div></section>`,
+          `<section class="panel sprint-card"><div><div class="actions"><h2>${esc(sp.name)}</h2>${badge(sp.state)}</div><p>${esc(sp.goal || tr('Sprint hedefi belirtilmedi'))}</p><div class="chips"><span>${esc(sp.start)} – ${esc(sp.end)}</span><span>${count(sp.requirementIds.length, 'gereksinim')}</span><span>${count(owned('runs').filter((r) => r.sprintId === sp.id).length, 'çalıştırma')}</span></div></div><div class="actions">${btn(tr('Kapsamı ve durumu düzenle'), 'edit-sprint', sp.id)}${btn(tr('Panoyu aç'), 'open-sprint', sp.id, 'primary')}</div></section>`,
       )
       .join('') +
-    (owned('sprints').length ? '' : empty('Henüz sprint yok'))
+    (owned('sprints').length ? '' : empty(tr('Henüz sprint yok')))
   );
 }
 function runTable(rows) {
   return rows.length
-    ? `<div class="table-wrap"><table><thead><tr><th>Çalıştırma</th><th>Test / Gereksinim</th><th>Sprint ve zaman</th><th>Sonuç</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td><strong>#${r.number}</strong><small>${esc(r.tester)}</small>${badge(r.state)}</td><td><strong>${esc(r.testCode)} · ${esc(r.testTitle)}</strong><small>${esc(r.requirementCode)} · Test v${r.testVersion} / Gereksinim v${r.requirementVersion}</small></td><td>${esc(r.sprintName)}<small>${when(r.startedAt)}</small></td><td>${badge(state.runStatuses[r.id], true)}</td><td>${btn(r.state === 'running' ? 'Devam et' : 'Ayrıntı', 'open-run', r.id, 'small')}</td></tr>`).join('')}</tbody></table></div>`
-    : empty('Henüz çalıştırma yok', 'Test çalıştır düğmesiyle yeni bir yürütme kaydı başlat.');
+    ? `<div class="table-wrap"><table><thead><tr><th>${tr('Çalıştırma')}</th><th>${tr('Test / Gereksinim')}</th><th>${tr('Sprint ve zaman')}</th><th>${tr('Sonuç')}</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td><strong>#${r.number}</strong><small>${esc(r.tester)}</small>${badge(r.state)}</td><td><strong>${esc(r.testCode)} · ${esc(r.testTitle)}</strong><small>${esc(r.requirementCode)} · Test v${r.testVersion} ${tr('/ Gereksinim v')}${r.requirementVersion}</small></td><td>${esc(r.sprintName)}<small>${when(r.startedAt)}</small></td><td>${badge(state.runStatuses[r.id], true)}</td><td>${btn(r.state === 'running' ? tr('Devam et') : tr('Ayrıntı'), 'open-run', r.id, 'small')}</td></tr>`).join('')}</tbody></table></div>`
+    : empty(
+        tr('Henüz çalıştırma yok'),
+        tr('Test çalıştır düğmesiyle yeni bir yürütme kaydı başlat.'),
+      );
 }
 function runs() {
   return (
     heading(
-      'QA · Test yürütme',
-      'Test çalıştırmaları',
-      'Her deneme ayrı bir kayıt oluşturur. Tamamlanan sonuçlar değiştirilmez; yeniden denemek için yeni çalıştırma başlatılır.',
-      btn('Test çalıştır', 'new-run', '', 'primary'),
+      tr('QA · Test yürütme'),
+      tr('Test çalıştırmaları'),
+      tr(
+        'Her deneme ayrı bir kayıt oluşturur. Tamamlanan sonuçlar değiştirilmez; yeniden denemek için yeni çalıştırma başlatılır.',
+      ),
+      btn(tr('Test çalıştır'), 'new-run', '', 'primary'),
     ) + `<section class="panel">${runTable(owned('runs').slice().reverse())}</section>`
   );
 }
@@ -469,8 +479,8 @@ function evidenceList(run, index) {
   const writable =
     run.state === 'running' && can('run.step') && !project().archived && files.length < 3;
   if (!writable && !files.length) return '';
-  return `<div class="proof"><strong>Kanıtlar · ${files.length}/3</strong>${files.map((f) => `<a download href="/api/evidence?id=${esc(f.id)}">↓ ${esc(f.name)} · ${Math.ceil(f.size / 1024)} KB</a>`).join('')}
- ${writable ? `<label>Kanıt ekle<input type="file" data-step="${index}" data-run="${run.id}" accept=".png,.jpg,.jpeg,.pdf,.txt"></label><small>PNG, JPEG, PDF veya TXT · En fazla 5 MB. Seçilen dosya hemen yüklenir.</small>` : ''}</div>`;
+  return `<div class="proof"><strong>${tr('Kanıtlar ·')} ${files.length}/3</strong>${files.map((f) => `<a download href="/api/evidence?id=${esc(f.id)}">↓ ${esc(f.name)} · ${Math.ceil(f.size / 1024)} KB</a>`).join('')}
+ ${writable ? `<label>${tr('Kanıt ekle')}<input type="file" data-step="${index}" data-run="${run.id}" accept=".png,.jpg,.jpeg,.pdf,.txt"></label><small>${tr('PNG, JPEG, PDF veya TXT · En fazla 5 MB. Seçilen dosya hemen yüklenir.')}</small>` : ''}</div>`;
 }
 let uploading = false;
 async function uploadProof(input) {
@@ -480,7 +490,7 @@ async function uploadProof(input) {
     step = Number(input.dataset.step);
   if (file.size > 5 * 1024 * 1024 || !file.size) {
     input.value = '';
-    return notify('Boş olmayan, en fazla 5 MB boyutunda bir dosya seçin.', true);
+    return notify(tr('Boş olmayan, en fazla 5 MB boyutunda bir dosya seçin.'), true);
   }
   const block = input.closest('.proof');
   const note = block.querySelector('small');
@@ -492,7 +502,7 @@ async function uploadProof(input) {
     ),
   ];
   controls.forEach((el) => (el.disabled = true));
-  note.textContent = 'Yükleniyor…';
+  note.textContent = tr('Yükleniyor…');
   try {
     const result = await api('/api/evidence?' + params, {
       method: 'POST',
@@ -502,7 +512,7 @@ async function uploadProof(input) {
     if (result.revision === state.revision + 1) state.revision = result.revision;
     if (!state.evidence.some((f) => f.id === result.file.id)) state.evidence.push(result.file);
     if (block.isConnected) block.outerHTML = evidenceList(find('runs', runId), step);
-    notify('Kanıt eklendi.');
+    notify(tr('Kanıt eklendi.'));
   } catch (error) {
     note.textContent = error.message;
     input.value = '';
@@ -513,29 +523,29 @@ async function uploadProof(input) {
 }
 function runView() {
   const r = find('runs', selectedRun);
-  if (!r) return empty('Çalıştırma bulunamadı');
+  if (!r) return empty(tr('Çalıştırma bulunamadı'));
   const finished = r.state === 'completed' || !can('run.step'),
     t = find('tests', r.testId),
     req = find('requirements', r.requirementId),
     stale = t?.version !== r.testVersion || req?.version !== r.requirementVersion;
   return (
     heading(
-      `Çalıştırma #${r.number} · ${r.testCode} · ${r.sprintName}`,
+      `${tr('Çalıştırma #')}${r.number} · ${r.testCode} · ${r.sprintName}`,
       r.testTitle,
-      `${r.tester} · Başlangıç: ${when(r.startedAt)}`,
-      btn('Geçmişle karşılaştır', 'compare-test', r.testId) +
-        btn('Yeniden çalıştır', 'start-test', r.testId, 'primary'),
+      `${r.tester} ${tr('· Başlangıç:')} ${when(r.startedAt)}`,
+      btn(tr('Geçmişle karşılaştır'), 'compare-test', r.testId) +
+        btn(tr('Yeniden çalıştır'), 'start-test', r.testId, 'primary'),
     ) +
-    `<div class="actions" style="margin-bottom:18px">${badge(r.state)}${badge(state.runStatuses[r.id], true)}<span class="code">${r.requirementCode} · Test v${r.testVersion}</span></div>${stale ? '<div class="notice warning">Test veya gereksinim tanımı değişti. Bu tarihî kayıt korunur; güncel durum için yeni sürümün testi gerekir.</div>' : ''}<div class="notice">Bu ekran test edilen uygulamayı otomatik kullanmaz. QA adımı gerçek uygulamada uygular, gözlemini ve sonucu burada kaydeder.</div><section class="panel"><div class="panel-heading"><h2>Çalıştırma anındaki tanım</h2><span class="code">${esc(r.epicTitle)} / ${esc(r.requirementCode)}</span></div><dl class="detail-list"><div><dt>Gereksinim</dt><dd>${esc(r.requirementTitle)}</dd></div><div><dt>Kabul kriteri</dt><dd>${esc(r.criteria)}</dd></div><div><dt>Ön koşul</dt><dd>${esc(r.precondition || 'Yok')}</dd></div></dl></section><section aria-label="Test adımları">${r.steps
+    `<div class="actions" style="margin-bottom:18px">${badge(r.state)}${badge(state.runStatuses[r.id], true)}<span class="code">${r.requirementCode} · Test v${r.testVersion}</span></div>${stale ? `<div class="notice warning">${tr('Test veya gereksinim tanımı değişti. Bu tarihî kayıt korunur; güncel durum için yeni sürümün testi gerekir.')}</div>` : ''}<div class="notice">${tr('Bu ekran test edilen uygulamayı otomatik kullanmaz. QA adımı gerçek uygulamada uygular, gözlemini ve sonucu burada kaydeder.')}</div><section class="panel"><div class="panel-heading"><h2>${tr('Çalıştırma anındaki tanım')}</h2><span class="code">${esc(r.epicTitle)} / ${esc(r.requirementCode)}</span></div><dl class="detail-list"><div><dt>${tr('Gereksinim')}</dt><dd>${esc(r.requirementTitle)}</dd></div><div><dt>${tr('Kabul kriteri')}</dt><dd>${esc(r.criteria)}</dd></div><div><dt>${tr('Ön koşul')}</dt><dd>${esc(r.precondition || tr('Yok'))}</dd></div></dl></section><section aria-label="${tr('Test adımları')}">${r.steps
       .map(
         (s, i) =>
-          `<article class="step"><div class="step-heading"><span class="step-number">ADIM ${i + 1}</span>${badge(r.results[i], true)}</div><h3>${esc(s.action)}</h3><div class="expected"><strong>Beklenen:</strong> ${esc(s.expected)}</div>${
+          `<article class="step"><div class="step-heading"><span class="step-number">${tr('ADIM')} ${i + 1}</span>${badge(r.results[i], true)}</div><h3>${esc(s.action)}</h3><div class="expected"><strong>${tr('Beklenen:')}</strong> ${esc(s.expected)}</div>${
             finished
-              ? `<div class="step-results"><strong>Gözlenen:</strong> ${esc(r.actuals[i] || 'Not girilmedi')}</div>`
-              : `<div class="step-fields"><label>Sonuç<select id="result-${i}">${[
-                  ['waiting', 'Çalıştırılmadı'],
-                  ['pass', 'Başarılı'],
-                  ['fail', 'Başarısız'],
+              ? `<div class="step-results"><strong>${tr('Gözlenen:')}</strong> ${esc(r.actuals[i] || tr('Not girilmedi'))}</div>`
+              : `<div class="step-fields"><label>${tr('Sonuç')}<select id="result-${i}">${[
+                  ['waiting', tr('Çalıştırılmadı')],
+                  ['pass', tr('Başarılı')],
+                  ['fail', tr('Başarısız')],
                 ]
                   .map(
                     ([v, l]) =>
@@ -543,12 +553,12 @@ function runView() {
                   )
                   .join(
                     '',
-                  )}</select></label><label>Gözlenen sonuç<textarea id="actual-${i}" maxlength="1000" placeholder="Gerçekte ne oldu?">${esc(r.actuals[i])}</textarea></label>${btn('Adımı kaydet', 'save-step', i, 'primary')}</div>`
+                  )}</select></label><label>${tr('Gözlenen sonuç')}<textarea id="actual-${i}" maxlength="1000" placeholder="${tr('Gerçekte ne oldu?')}">${esc(r.actuals[i])}</textarea></label>${btn(tr('Adımı kaydet'), 'save-step', i, 'primary')}</div>`
           }${evidenceList(r, i)}</article>`,
       )
       .join(
         '',
-      )}</section>${r.state === 'completed' ? `<section class="completion ${state.runStatuses[r.id]}"><h2>Çalıştırma tamamlandı · ${state.runStatuses[r.id] === 'pass' ? 'Başarılı' : 'Başarısız'}</h2><p>${when(r.finishedAt)} · ${esc(r.note || 'Tamamlama notu yok.')}</p><p>Bu kayıt salt okunurdur; yeni bir çalıştırma eski sonuçları değiştirmez.</p></section>` : !can('run.step') ? '<div class="notice">Bu çalıştırma devam ediyor. Sonuçları QA ekibi kaydeder.</div>' : `<section class="panel"><h2>Çalıştırmayı tamamla</h2><p class="help">Önce her adımı kaydet. Başarısız sonuçla da tamamlayabilirsin.</p><label style="margin-top:15px">Tamamlama notu<textarea id="finish-note" maxlength="2000" placeholder="Özet, hata kaydı veya gözlem"></textarea></label><div class="actions" style="margin-top:15px">${btn('Çalıştırmayı tamamla', 'finish-run', r.id, 'primary')}<span class="muted">${r.results.filter((x) => x !== 'waiting').length}/${r.steps.length} adım kayıtlı</span></div></section>`}`
+      )}</section>${r.state === 'completed' ? `<section class="completion ${state.runStatuses[r.id]}"><h2>${tr('Çalıştırma tamamlandı ·')} ${state.runStatuses[r.id] === 'pass' ? tr('Başarılı') : tr('Başarısız')}</h2><p>${when(r.finishedAt)} · ${esc(r.note || tr('Tamamlama notu yok.'))}</p><p>${tr('Bu kayıt salt okunurdur; yeni bir çalıştırma eski sonuçları değiştirmez.')}</p></section>` : !can('run.step') ? `<div class="notice">${tr('Bu çalıştırma devam ediyor. Sonuçları QA ekibi kaydeder.')}</div>` : `<section class="panel"><h2>${tr('Çalıştırmayı tamamla')}</h2><p class="help">${tr('Önce her adımı kaydet. Başarısız sonuçla da tamamlayabilirsin.')}</p><label style="margin-top:15px">${tr('Tamamlama notu')}<textarea id="finish-note" maxlength="2000" placeholder="${tr('Özet, hata kaydı veya gözlem')}"></textarea></label><div class="actions" style="margin-top:15px">${btn(tr('Çalıştırmayı tamamla'), 'finish-run', r.id, 'primary')}<span class="muted">${r.results.filter((x) => x !== 'waiting').length}/${r.steps.length} ${tr('adım kayıtlı')}</span></div></section>`}`
   );
 }
 function history() {
@@ -557,17 +567,20 @@ function history() {
     .reverse();
   return (
     heading(
-      'İzlenebilir sonuçlar',
-      'Geçmiş',
-      'Test tanımı değişse bile eski çalıştırmanın adımları, beklenen sonuçları ve gözlemleri korunur.',
+      tr('İzlenebilir sonuçlar'),
+      tr('Geçmiş'),
+      tr(
+        'Test tanımı değişse bile eski çalıştırmanın adımları, beklenen sonuçları ve gözlemleri korunur.',
+      ),
     ) +
-    `<section class="panel"><div class="panel-heading"><h2>Tamamlanan çalıştırmalar</h2></div>${runTable(completed)}</section><section class="panel"><div class="panel-heading"><h2>İşlem günlüğü</h2><span class="muted">Son 40 işlem</span></div><div class="timeline">${owned(
+    `<section class="panel"><div class="panel-heading"><h2>${tr('Tamamlanan çalıştırmalar')}</h2></div>${runTable(completed)}</section><section class="panel"><div class="panel-heading"><h2>${tr('İşlem günlüğü')}</h2><span class="muted">${tr('Son 40 işlem')}</span></div><div class="timeline">${owned(
       'events',
     )
       .slice(-40)
       .reverse()
       .map(
-        (e) => `<div class="event"><time>${when(e.at)}</time><span>${esc(e.message)}</span></div>`,
+        (e) =>
+          `<div class="event"><time>${when(e.at)}</time><span>${esc(message(e.message))}</span></div>`,
       )
       .join('')}</div></section>`
   );
@@ -578,17 +591,17 @@ function comparison() {
     .reverse();
   return (
     heading(
-      'Test sonuçları',
-      'Çalıştırmaları karşılaştır',
-      'İki tamamlanmış çalıştırmayı seç; aynı testin geçmişteki ve sonraki sonuçlarını incele.',
+      tr('Test sonuçları'),
+      tr('Çalıştırmaları karşılaştır'),
+      tr('İki tamamlanmış çalıştırmayı seç; aynı testin geçmişteki ve sonraki sonuçlarını incele.'),
     ) +
     (rows.length
-      ? `<div class="toolbar"><label>Sol çalıştırma<select id="compare-left">${rows.map((r) => `<option value="${r.id}">#${r.number} · ${when(r.finishedAt)}</option>`).join('')}</select></label><label>Sağ çalıştırma<select id="compare-right">${rows.map((r, i) => `<option value="${r.id}" ${i === Math.min(1, rows.length - 1) ? 'selected' : ''}>#${r.number} · ${when(r.finishedAt)}</option>`).join('')}</select></label>${btn('Karşılaştır', 'refresh-compare')}</div><div class="compare" id="comparison-results">${compareCard(rows[0])}${compareCard(rows[Math.min(1, rows.length - 1)])}</div>`
-      : empty('Önce bir çalıştırmayı tamamla'))
+      ? `<div class="toolbar"><label>${tr('Sol çalıştırma')}<select id="compare-left">${rows.map((r) => `<option value="${r.id}">#${r.number} · ${when(r.finishedAt)}</option>`).join('')}</select></label><label>${tr('Sağ çalıştırma')}<select id="compare-right">${rows.map((r, i) => `<option value="${r.id}" ${i === Math.min(1, rows.length - 1) ? 'selected' : ''}>#${r.number} · ${when(r.finishedAt)}</option>`).join('')}</select></label>${btn(tr('Karşılaştır'), 'refresh-compare')}</div><div class="compare" id="comparison-results">${compareCard(rows[0])}${compareCard(rows[Math.min(1, rows.length - 1)])}</div>`
+      : empty(tr('Önce bir çalıştırmayı tamamla')))
   );
 }
 function compareCard(r) {
-  return `<section class="panel"><div class="panel-heading"><h2>Çalıştırma #${r.number}</h2>${badge(state.runStatuses[r.id], true)}</div><p class="help">${when(r.finishedAt)} · ${esc(r.tester)} · Test v${r.testVersion}</p><ol>${r.steps.map((s, i) => `<li>${esc(s.action)}<small>Beklenen: ${esc(s.expected)}</small>${badge(r.results[i], true)}<small>Gözlenen: ${esc(r.actuals[i] || '—')}</small></li>`).join('')}</ol><p class="help">${esc(r.note || 'Not yok')}</p></section>`;
+  return `<section class="panel"><div class="panel-heading"><h2>${tr('Çalıştırma #')}${r.number}</h2>${badge(state.runStatuses[r.id], true)}</div><p class="help">${when(r.finishedAt)} · ${esc(r.tester)} · Test v${r.testVersion}</p><ol>${r.steps.map((s, i) => `<li>${esc(s.action)}<small>${tr('Beklenen:')} ${esc(s.expected)}</small>${badge(r.results[i], true)}<small>${tr('Gözlenen:')} ${esc(r.actuals[i] || '—')}</small></li>`).join('')}</ol><p class="help">${esc(r.note || tr('Not yok'))}</p></section>`;
 }
 const treeViews = new Map();
 let treeMode = 'sprint';
@@ -615,7 +628,7 @@ function projectTree() {
   ) {
     groups.push({
       id: 'backlog',
-      name: 'Sprinte atanmayanlar',
+      name: tr('Sprinte atanmayanlar'),
       ids: new Set(reqs.filter((r) => !assigned.has(r.id)).map((r) => r.id)),
     });
   }
@@ -642,7 +655,7 @@ function projectTree() {
   const emptyCounts = () => ({ pass: 0, fail: 0, waiting: 0 });
   const totals = emptyCounts();
   const countBadges = (counts) =>
-    `<span class="test-counts"><span class="pass"><b>${counts.pass}</b> Başarılı</span><span class="fail"><b>${counts.fail}</b> Başarısız</span><span class="waiting"><b>${counts.waiting}</b> Bekliyor</span></span>`;
+    `<span class="test-counts"><span class="pass"><b>${counts.pass}</b> ${tr('Başarılı')}</span><span class="fail"><b>${counts.fail}</b> ${tr('Başarısız')}</span><span class="waiting"><b>${counts.waiting}</b> ${tr('Bekliyor')}</span></span>`;
   function statusFor(t, past) {
     const last = past.findLast(
       (r) =>
@@ -656,7 +669,7 @@ function projectTree() {
     const path = group ? group.id + '/' + item.id : item.id;
     const expanded = open.has(path);
     const toggle = children
-      ? `<button type="button" class="map-toggle" data-action="map-toggle" data-id="${path}" aria-label="${esc(item.code)} dalları" aria-expanded="${expanded}">${expanded ? '−' : '+'}</button>`
+      ? `<button type="button" class="map-toggle" data-action="map-toggle" data-id="${path}" aria-label="${esc(item.code)} ${tr('dalları')}" aria-expanded="${expanded}">${expanded ? '−' : '+'}</button>`
       : '';
     const body = `<span class="map-meta"><b>${esc(item.code)}</b>${label}</span><span class="map-title">${esc(item.title)}</span>${subtitle}`;
     return `<li><div class="map-card ${kind}" data-scope="${group?.id || ''}">${action ? btn(body, action, item.id, 'map-face') : '<div class="map-face">' + body + '</div>'}${toggle}</div>${children ? '<ul ' + (expanded ? '' : 'hidden') + '>' + children + '</ul>' : ''}</li>`;
@@ -668,7 +681,7 @@ function projectTree() {
     return branch(
       t,
       'map-test',
-      t.archived ? 'Arşiv' : badge(status, true),
+      t.archived ? tr('Arşiv') : badge(status, true),
       past
         .map(
           (r) =>
@@ -687,7 +700,7 @@ function projectTree() {
     return branch(
       r,
       'map-req',
-      counts.pass + counts.fail + counts.waiting + ' test',
+      count(counts.pass + counts.fail + counts.waiting, 'test'),
       nodes,
       'map-req',
       group,
@@ -706,7 +719,7 @@ function projectTree() {
         return branch(
           e,
           'map-epic',
-          e.archived ? 'Arşiv' : children.length + ' gereksinim',
+          e.archived ? tr('Arşiv') : count(children.length, 'gereksinim'),
           nodes,
           'map-epic',
           group,
@@ -721,7 +734,7 @@ function projectTree() {
     const counts = countBadges(g.counts);
     if (g.id === 'backlog')
       return branch(
-        { ...g, code: 'PLAN DIŞI', title: g.name },
+        { ...g, code: tr('PLAN DIŞI'), title: g.name },
         'map-sprint backlog',
         '',
         children,
@@ -729,7 +742,7 @@ function projectTree() {
       );
     const parts = g.name.match(/^(Sprint\s+\d+)\s*[—–:-]\s*(.+)$/i);
     const date = (d) =>
-      new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', {
+      new Date(d + 'T12:00:00').toLocaleDateString(locale(), {
         day: 'numeric',
         month: 'short',
         year: '2-digit',
@@ -746,18 +759,18 @@ function projectTree() {
   }
   const branches = grouped ? groups.map(sprintNode).join('') : epicNodes();
   const links = [
-    ['projects', epics.length + ' epic'],
-    ['requirements', reqs.length + ' gereksinim'],
-    ['tests', tests.length + ' test'],
-    ['sprints', owned('sprints').length + ' sprint'],
-    ['runs', runs.length + ' çalıştırma'],
-    ['dashboard', 'Sprint panosu ↗'],
+    ['projects', count(epics.length, 'epic')],
+    ['requirements', count(reqs.length, 'gereksinim')],
+    ['tests', count(tests.length, 'test')],
+    ['sprints', count(owned('sprints').length, 'sprint')],
+    ['runs', count(runs.length, 'çalıştırma')],
+    ['dashboard', tr('Sprint panosu ↗')],
   ];
   return (
-    `<div class="page-heading tree-heading"><div><div class="eyebrow">Proje ağacı</div><h1>${esc(project().name)}</h1><div class="tree-links">${links.map(([key, label]) => `<button type="button" data-page="${key}">${label}</button>`).join('')}</div></div></div>` +
-    `<section class="panel project-tree ${mapWide ? 'map-wide' : ''}"><div class="map-bar"><div class="tree-modes" role="group" aria-label="Ağacı grupla"><button data-action="tree-mode" data-id="sprint" aria-pressed="${grouped}">Sprintlere göre</button><button data-action="tree-mode" data-id="epic" aria-pressed="${!grouped}">Epic’lere göre</button></div><div><span class="map-total">Proje geneli</span>${['pass', 'fail', 'waiting'].map((k) => `<span class="badge ${k}">${totals[k]} ${k === 'pass' ? 'başarılı' : k === 'fail' ? 'başarısız' : 'bekliyor'}</span>`).join('')}</div><div class="actions">${btn('Tümünü aç', 'tree-expand')}${btn('Daralt', 'tree-collapse')}</div><div><button type="button" data-action="map-out" aria-label="Uzaklaştır">−</button><output id="map-level">100%</output><button type="button" data-action="map-in" aria-label="Yakınlaştır">+</button>${btn('Sığdır', 'map-fit')}<button type="button" data-action="map-wide" aria-pressed="${mapWide}">${mapWide ? '↙ Küçült' : '⛶ Tam ekran'}</button></div></div>
- ${branches ? `<div class="map-area" id="map-area" data-project="${treeKey()}" tabindex="0" role="region" aria-label="Proje ağacı"><div id="map-canvas"><button type="button" data-page="projects" class="map-card map-root"><span>PROJE ↗</span>${esc(project().name)}</button><ul>${branches}</ul></div></div>` : empty('Henüz epic yok') + '<div class="actions tree-empty">' + btn('Epic ekle', 'new-epic', '', 'primary') + '</div>'}
- <p class="map-hint">${grouped ? 'Sprint kartına tıklayarak panoyu aç. Her dal yalnızca o sprintin test sonuçlarını gösterir.' : 'Kartlara tıklayarak ayrıntıları aç.'} Dalları + ve − ile açıp kapat.</p></section><dialog id="map-detail"></dialog>`
+    `<div class="page-heading tree-heading"><div><div class="eyebrow">${tr('Proje ağacı')}</div><h1>${esc(project().name)}</h1><div class="tree-links">${links.map(([key, label]) => `<button type="button" data-page="${key}">${label}</button>`).join('')}</div></div></div>` +
+    `<section class="panel project-tree ${mapWide ? 'map-wide' : ''}"><div class="map-bar"><div class="tree-modes" role="group" aria-label="${tr('Ağacı grupla')}"><button data-action="tree-mode" data-id="sprint" aria-pressed="${grouped}">${tr('Sprintlere göre')}</button><button data-action="tree-mode" data-id="epic" aria-pressed="${!grouped}">${tr('Epic’lere göre')}</button></div><div><span class="map-total">${tr('Proje geneli')}</span>${['pass', 'fail', 'waiting'].map((k) => `<span class="badge ${k}">${totals[k]} ${k === 'pass' ? tr('başarılı') : k === 'fail' ? tr('başarısız') : tr('bekliyor')}</span>`).join('')}</div><div class="actions">${btn(tr('Tümünü aç'), 'tree-expand')}${btn(tr('Daralt'), 'tree-collapse')}</div><div><button type="button" data-action="map-out" aria-label="${tr('Uzaklaştır')}">−</button><output id="map-level">100%</output><button type="button" data-action="map-in" aria-label="${tr('Yakınlaştır')}">+</button>${btn(tr('Sığdır'), 'map-fit')}<button type="button" data-action="map-wide" aria-pressed="${mapWide}">${mapWide ? tr('↙ Küçült') : tr('⛶ Tam ekran')}</button></div></div>
+ ${branches ? `<div class="map-area" id="map-area" data-project="${treeKey()}" tabindex="0" role="region" aria-label="${tr('Proje ağacı')}"><div id="map-canvas"><button type="button" data-page="projects" class="map-card map-root"><span>${tr('PROJE ↗')}</span>${esc(project().name)}</button><ul>${branches}</ul></div></div>` : empty(tr('Henüz epic yok')) + '<div class="actions tree-empty">' + btn(tr('Epic ekle'), 'new-epic', '', 'primary') + '</div>'}
+ <p class="map-hint">${grouped ? tr('Sprint kartına tıklayarak panoyu aç. Her dal yalnızca o sprintin test sonuçlarını gösterir.') : tr('Kartlara tıklayarak ayrıntıları aç.')} ${tr('Dalları + ve − ile açıp kapat.')}</p></section><dialog id="map-detail"></dialog>`
   );
 }
 function mapDetail(kind, id, scopeId) {
@@ -778,19 +791,22 @@ function mapDetail(kind, id, scopeId) {
   if (kind === 'map-epic') {
     const reqs = owned('requirements').filter((r) => r.epicId === id);
     if (writable && !item.archived)
-      actions.push(btn('Gereksinim ekle', 'new-requirement-for', id, 'primary'));
-    actions.push(btn('Gereksinimleri aç', 'epic-requirements', id));
+      actions.push(btn(tr('Gereksinim ekle'), 'new-requirement-for', id, 'primary'));
+    actions.push(btn(tr('Gereksinimleri aç'), 'epic-requirements', id));
     if (writable)
       actions.push(
-        btn('Düzenle', 'edit-epic', id),
-        btn(item.archived ? 'Geri aç' : 'Arşivle', 'archive-epic', id),
+        btn(tr('Düzenle'), 'edit-epic', id),
+        btn(item.archived ? tr('Geri aç') : tr('Arşivle'), 'archive-epic', id),
       );
-    body = `<p>${esc(item.description)} ${badge(item.priority)}</p><h3>Bağlı sprintler</h3><div class="actions">${scope(reqs.map((r) => r.id)) || 'Bağlı sprint yok'}</div>`;
+    body = `<p>${esc(item.description)} ${badge(item.priority)}</p><h3>${tr('Bağlı sprintler')}</h3><div class="actions">${scope(reqs.map((r) => r.id)) || tr('Bağlı sprint yok')}</div>`;
   } else if (kind === 'map-req') {
-    actions.push(btn('Gereksinimi aç', 'open-req', id, 'primary'));
+    actions.push(btn(tr('Gereksinimi aç'), 'open-req', id, 'primary'));
     if (writable)
-      actions.push(btn('Test ekle', 'new-test-for', id), btn('Düzenle', 'edit-requirement', id));
-    body = `<h3>Kabul kriterleri</h3><p>${esc(item.criteria)}</p><h3>Bağlı sprintler</h3><div class="actions">${scope([id]) || 'Bağlı sprint yok'}</div>`;
+      actions.push(
+        btn(tr('Test ekle'), 'new-test-for', id),
+        btn(tr('Düzenle'), 'edit-requirement', id),
+      );
+    body = `<h3>${tr('Kabul kriterleri')}</h3><p>${esc(item.criteria)}</p><h3>${tr('Bağlı sprintler')}</h3><div class="actions">${scope([id]) || tr('Bağlı sprint yok')}</div>`;
   } else {
     const past = owned('runs')
       .filter((r) => r.testId === id && (!scopeId || scopeId === r.sprintId))
@@ -803,39 +819,40 @@ function mapDetail(kind, id, scopeId) {
         s.requirementIds.includes(item.requirementId),
     );
     if (writable) {
-      if (running) actions.push(btn('Çalıştırmaya dön', 'open-run', running.id, 'primary'));
-      else if (!item.archived && active) actions.push(btn('Çalıştır', 'start-test', id, 'primary'));
+      if (running) actions.push(btn(tr('Çalıştırmaya dön'), 'open-run', running.id, 'primary'));
+      else if (!item.archived && active)
+        actions.push(btn(tr('Çalıştır'), 'start-test', id, 'primary'));
       actions.push(
-        btn('Düzenle', 'edit-test', id),
-        btn('Kopyala', 'copy-test', id),
-        btn(item.archived ? 'Geri aç' : 'Arşivle', 'archive-test', id),
+        btn(tr('Düzenle'), 'edit-test', id),
+        btn(tr('Kopyala'), 'copy-test', id),
+        btn(item.archived ? tr('Geri aç') : tr('Arşivle'), 'archive-test', id),
       );
     }
-    body = `${!active && !item.archived ? '<p class="help">Bu dalda test başlatmak için gereksinimin aktif bir sprintte olması gerekiyor.</p>' : ''}<p>Ön koşul · ${esc(item.precondition || 'Yok')}</p><ol>${item.steps.map((s) => `<li>${esc(s.action)}<small>Beklenen · ${esc(s.expected)}</small></li>`).join('')}</ol><h3>Çalıştırmalar</h3>${runTable(past)}`;
+    body = `${!active && !item.archived ? `<p class="help">${tr('Bu dalda test başlatmak için gereksinimin aktif bir sprintte olması gerekiyor.')}</p>` : ''}<p>${tr('Ön koşul ·')} ${esc(item.precondition || tr('Yok'))}</p><ol>${item.steps.map((s) => `<li>${esc(s.action)}<small>${tr('Beklenen ·')} ${esc(s.expected)}</small></li>`).join('')}</ol><h3>${tr('Çalıştırmalar')}</h3>${runTable(past)}`;
   }
-  dialog.innerHTML = `<div class="panel-heading"><h2>${esc(item.code)} · ${esc(item.title)}</h2>${btn('Kapat', 'map-close')}</div><div class="actions">${actions.join('')}</div>${body}`;
+  dialog.innerHTML = `<div class="panel-heading"><h2>${esc(item.code)} · ${esc(item.title)}</h2>${btn(tr('Kapat'), 'map-close')}</div><div class="actions">${actions.join('')}</div>${body}`;
   dialog.showModal();
 }
 function projects() {
   return (
     heading(
-      'Proje yöneticisi',
-      project()?.name || 'Projeler',
-      'Proje ve epicleri düzenle, önceliklendir veya arşivle. Arşivleme geçmişi silmez.',
-      btn('Projeyi düzenle', 'edit-project', projectId) +
+      tr('Proje yöneticisi'),
+      project()?.name || tr('Projeler'),
+      tr('Proje ve epicleri düzenle, önceliklendir veya arşivle. Arşivleme geçmişi silmez.'),
+      btn(tr('Projeyi düzenle'), 'edit-project', projectId) +
         btn(
-          project()?.archived ? 'Projeyi geri aç' : 'Projeyi arşivle',
+          project()?.archived ? tr('Projeyi geri aç') : tr('Projeyi arşivle'),
           'archive-project',
           projectId,
         ) +
-        btn('Epic ekle', 'new-epic', '', 'primary'),
+        btn(tr('Epic ekle'), 'new-epic', '', 'primary'),
     ) +
-    `<section class="panel"><h2>Proje açıklaması</h2><p style="margin-top:10px">${esc(project()?.description || 'Açıklama yok.')}</p></section><section class="panel"><div class="panel-heading"><h2>Epicler</h2></div><div class="table-wrap"><table><thead><tr><th>Epic</th><th>Öncelik</th><th>Gereksinim</th><th></th></tr></thead><tbody>${owned(
+    `<section class="panel"><h2>${tr('Proje açıklaması')}</h2><p style="margin-top:10px">${esc(project()?.description || tr('Açıklama yok.'))}</p></section><section class="panel"><div class="panel-heading"><h2>${tr('Epicler')}</h2></div><div class="table-wrap"><table><thead><tr><th>Epic</th><th>${tr('Öncelik')}</th><th>${tr('Gereksinim')}</th><th></th></tr></thead><tbody>${owned(
       'epics',
     )
       .map(
         (e) =>
-          `<tr><td><span class="code">${e.code}${e.archived ? ' · ARŞİV' : ''}</span><strong>${esc(e.title)}</strong><small>${esc(e.description)}</small></td><td>${badge(e.priority)}</td><td>${owned('requirements').filter((r) => r.epicId === e.id).length}</td><td><div class="actions">${btn('Düzenle', 'edit-epic', e.id, 'small')}${btn(e.archived ? 'Geri aç' : 'Arşivle', 'archive-epic', e.id, 'small')}</div></td></tr>`,
+          `<tr><td><span class="code">${e.code}${e.archived ? ' ' + tr('· ARŞİV') : ''}</span><strong>${esc(e.title)}</strong><small>${esc(e.description)}</small></td><td>${badge(e.priority)}</td><td>${owned('requirements').filter((r) => r.epicId === e.id).length}</td><td><div class="actions">${btn(tr('Düzenle'), 'edit-epic', e.id, 'small')}${btn(e.archived ? tr('Geri aç') : tr('Arşivle'), 'archive-epic', e.id, 'small')}</div></td></tr>`,
       )
       .join('')}</tbody></table></div></section>`
   );
@@ -843,35 +860,47 @@ function projects() {
 function coverage() {
   return (
     heading(
-      'Kaynak: TermProject.pptx',
-      'Kapsam ve sınırlar',
-      'Slaytta FR-01–24 tek tek açıklanmıyor. Bu uygulama, slaytta açıkça listelenen zorunlu işlev gruplarını uygular.',
+      tr('Kaynak: TermProject.pptx'),
+      tr('Kapsam ve sınırlar'),
+      tr(
+        'Slaytta FR-01–24 tek tek açıklanmıyor. Bu uygulama, slaytta açıkça listelenen zorunlu işlev gruplarını uygular.',
+      ),
     ) +
     `<section class="panel">${[
       [
         'FR-01–04',
-        'Proje ve epic',
-        'Proje oluşturma, düzenleme, arşivleme / geri açma; epic oluşturma, düzenleme, arşivleme ve öncelik.',
+        tr('Proje ve epic'),
+        tr(
+          'Proje oluşturma, düzenleme, arşivleme / geri açma; epic oluşturma, düzenleme, arşivleme ve öncelik.',
+        ),
       ],
       [
         'FR-05–08',
-        'Gereksinimler',
-        'Epic altında tanım, kabul kriterleri, düzenleme, arama ve epic/durum filtresi, bağlı testler.',
+        tr('Gereksinimler'),
+        tr(
+          'Epic altında tanım, kabul kriterleri, düzenleme, arama ve epic/durum filtresi, bağlı testler.',
+        ),
       ],
       [
         'FR-09–13',
-        'Test senaryoları',
-        'Gereksinime bağlama; adım ve beklenen sonuç ekleme, düzenleme, sıralama; sonuçsuz kopyalama.',
+        tr('Test senaryoları'),
+        tr(
+          'Gereksinime bağlama; adım ve beklenen sonuç ekleme, düzenleme, sıralama; sonuçsuz kopyalama.',
+        ),
       ],
       [
         'FR-14–17',
-        'Sprintler',
-        'Oluşturma, tarih ve hedef, gereksinim ekleme/çıkarma; Planlandı / Aktif / Tamamlandı durumları.',
+        tr('Sprintler'),
+        tr(
+          'Oluşturma, tarih ve hedef, gereksinim ekleme/çıkarma; Planlandı / Aktif / Tamamlandı durumları.',
+        ),
       ],
       [
         'FR-18–24',
-        'Yürütme ve canlı durum',
-        'Ayrı test çalıştırmaları, adım sonuçları, otomatik durum hesabı, otomatik yenilenen canlı pano, değiştirilemeyen tamamlanmış geçmiş ve karşılaştırma.',
+        tr('Yürütme ve canlı durum'),
+        tr(
+          'Ayrı test çalıştırmaları, adım sonuçları, otomatik durum hesabı, otomatik yenilenen canlı pano, değiştirilemeyen tamamlanmış geçmiş ve karşılaştırma.',
+        ),
       ],
     ]
       .map(
@@ -880,7 +909,7 @@ function coverage() {
       )
       .join(
         '',
-      )}</section><section class="panel"><h2>Durum hesaplama kuralları</h2><div class="detail-list" style="margin-top:15px"><p>Her sprintte, test ve gereksinimin güncel sürümüne ait en son çalıştırma esas alınır. Başarısız bir adım anında başarısızlık üretir. Bütün adımlar başarılıysa sonuç anında başarılı olur; Tamamla düğmesi kaydı değişikliğe kapatır.</p><p>Testi olmayan gereksinim doğrulanmış sayılmaz. Test veya kabul kriteri değişince eski kayıtlar korunur; yeni tanım için tekrar test gerekir.</p><p>Tamamlanan sprintin kapsamını değiştirmek veya yeniden test yapmak için sprinti Aktif olarak yeniden açabilirsin. Silme yerine arşivleme kullanılır.</p></div></section><section class="panel"><h2>Teknik durum ve isteğe bağlı özellikler</h2><div class="coverage-row"><strong>Uygulamada hazır</strong><div>PostgreSQL kalıcılığı; sunucuda durum hesabı; birim testleri; sağlık adresleri; güvenlik kontrolü; CI iş akışı; Dockerfile; README ve AI kullanım günlüğü.</div></div><div class="coverage-row"><strong>VibeHub kullanılmadı</strong><div>Yerel geliştirme tamamlandıktan sonra VibeHub veritabanı bağlantısı, kaynak sınırları ve yayın ayrıca yapılandırılmalıdır. Bu ekran buluta dağıtım yapıldığını belirtmez.</div></div><div class="coverage-row"><strong>İsteğe bağlılar</strong><div>Kullanıcı girişi, proje bazında PM / iş analisti / QA yetkileri ve kullanıcı yönetimi hazırdır. Açık test adımlarına kanıt ekleyebilirsin.</div></div></section>`
+      )}</section><section class="panel"><h2>${tr('Durum hesaplama kuralları')}</h2><div class="detail-list" style="margin-top:15px"><p>${tr('Her sprintte, test ve gereksinimin güncel sürümüne ait en son çalıştırma esas alınır. Başarısız bir adım anında başarısızlık üretir. Bütün adımlar başarılıysa sonuç anında başarılı olur; Tamamla düğmesi kaydı değişikliğe kapatır.')}</p><p>${tr('Testi olmayan gereksinim doğrulanmış sayılmaz. Test veya kabul kriteri değişince eski kayıtlar korunur; yeni tanım için tekrar test gerekir.')}</p><p>${tr('Tamamlanan sprintin kapsamını değiştirmek veya yeniden test yapmak için sprinti Aktif olarak yeniden açabilirsin. Silme yerine arşivleme kullanılır.')}</p></div></section><section class="panel"><h2>${tr('Teknik durum ve isteğe bağlı özellikler')}</h2><div class="coverage-row"><strong>${tr('Uygulamada hazır')}</strong><div>${tr('PostgreSQL kalıcılığı; sunucuda durum hesabı; birim testleri; sağlık adresleri; güvenlik kontrolü; CI iş akışı; Dockerfile; README ve AI kullanım günlüğü.')}</div></div><div class="coverage-row"><strong>${tr('VibeHub yayını')}</strong><div>${tr('Web servisi PostgreSQL’e ortam değişkenleriyle bağlanır. Kaynak sınırları ve sağlık kontrolleri VibeHub’da yönetilir.')}</div></div><div class="coverage-row"><strong>${tr('İsteğe bağlılar')}</strong><div>${tr('Kullanıcı girişi, proje bazında PM / iş analisti / QA yetkileri ve kullanıcı yönetimi hazırdır. Açık test adımlarına kanıt ekleyebilirsin.')}</div></div></section>`
   );
 }
 const field = (label, name, value = '', type = 'text', max = 160) =>
@@ -891,37 +920,37 @@ const select = (label, name, items, value) =>
   `<label>${label}<select name="${name}" required>${items.map(([v, l]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
 const priority = (value) =>
   select(
-    'Öncelik',
+    tr('Öncelik'),
     'priority',
     [
-      ['high', 'Yüksek'],
-      ['medium', 'Orta'],
-      ['low', 'Düşük'],
+      ['high', tr('Yüksek')],
+      ['medium', tr('Orta')],
+      ['low', tr('Düşük')],
     ],
     value || 'medium',
   );
 function stepEditor(step = {}, i = 0) {
-  return `<div class="editor-step"><header><span>Adım <b class="step-order">${i + 1}</b></span><div class="actions">${btn('Yukarı', 'step-up', '', 'small')}${btn('Aşağı', 'step-down', '', 'small')}${btn('Kaldır', 'step-remove', '', 'small')}</div></header><div class="form-two"><label>Yapılacak işlem<textarea class="action-input" maxlength="500" required>${esc(step.action || '')}</textarea></label><label>Beklenen sonuç<textarea class="expected-input" maxlength="500" required>${esc(step.expected || '')}</textarea></label></div></div>`;
+  return `<div class="editor-step"><header><span>${tr('Adım')} <b class="step-order">${i + 1}</b></span><div class="actions">${btn(tr('Yukarı'), 'step-up', '', 'small')}${btn(tr('Aşağı'), 'step-down', '', 'small')}${btn(tr('Kaldır'), 'step-remove', '', 'small')}</div></header><div class="form-two"><label>${tr('Yapılacak işlem')}<textarea class="action-input" maxlength="500" required>${esc(step.action || '')}</textarea></label><label>${tr('Beklenen sonuç')}<textarea class="expected-input" maxlength="500" required>${esc(step.expected || '')}</textarea></label></div></div>`;
 }
 function openEditor(kind, key = null, extra = {}) {
-  if (kind !== 'project' && !project()) return notify('Önce bir proje oluştur.', true);
+  if (kind !== 'project' && !project()) return notify(tr('Önce bir proje oluştur.'), true);
   if (kind === 'requirement' && !owned('epics').some((e) => !e.archived))
-    return notify('Önce Proje ve epicler bölümünden bir epic ekle.', true);
+    return notify(tr('Önce Proje ve epicler bölümünden bir epic ekle.'), true);
   if (kind === 'test' && !owned('requirements').length)
-    return notify('Önce bir gereksinim ekle.', true);
+    return notify(tr('Önce bir gereksinim ekle.'), true);
   if (kind === 'run' && !owned('sprints').some((s) => s.state === 'active'))
-    return notify('Önce gereksinimleri içeren aktif bir sprint oluştur.', true);
+    return notify(tr('Önce gereksinimleri içeren aktif bir sprint oluştur.'), true);
   if (!buttonAllowed(key ? 'edit-' + kind : 'new-' + kind))
-    return notify('Bu işlem için yetkin yok.', true);
+    return notify(tr('Bu işlem için yetkin yok.'), true);
   editorKind = kind;
   editorId = key;
   const names = {
-    project: 'Proje',
+    project: tr('Proje'),
     epic: 'Epic',
-    requirement: 'Gereksinim',
-    test: 'Test senaryosu',
+    requirement: tr('Gereksinim'),
+    test: tr('Test senaryosu'),
     sprint: 'Sprint',
-    run: 'Test çalıştırması',
+    run: tr('Test çalıştırması'),
   };
   const plurals = {
     project: 'projects',
@@ -932,84 +961,87 @@ function openEditor(kind, key = null, extra = {}) {
   };
   const x = key ? find(plurals[kind], key) : {};
   let body = '';
-  $('dialog-title').textContent = `${names[kind]} ${key ? 'düzenle' : 'oluştur'}`;
+  $('dialog-title').textContent =
+    language === 'en'
+      ? (key ? 'Edit ' : 'Create ') + names[kind].toLowerCase()
+      : `${names[kind]} ${key ? 'düzenle' : 'oluştur'}`;
   $('form-error').textContent = '';
-  $('dialog-submit').textContent = kind === 'run' ? 'Çalıştırmayı başlat' : 'Kaydet';
+  $('dialog-submit').textContent = kind === 'run' ? tr('Çalıştırmayı başlat') : tr('Kaydet');
   if (kind === 'project')
     body =
-      field('Proje adı', 'name', x.name, 'text', 100) +
-      area('Açıklama', 'description', x.description);
+      field(tr('Proje adı'), 'name', x.name, 'text', 100) +
+      area(tr('Açıklama'), 'description', x.description);
   if (kind === 'epic')
     body =
-      field('Epic başlığı', 'title', x.title, 'text', 120) +
+      field(tr('Epic başlığı'), 'title', x.title, 'text', 120) +
       priority(x.priority) +
-      area('Açıklama', 'description', x.description);
+      area(tr('Açıklama'), 'description', x.description);
   if (kind === 'requirement')
     body =
-      field('Gereksinim başlığı', 'title', x.title) +
+      field(tr('Gereksinim başlığı'), 'title', x.title) +
       `<div class="form-two">${select(
-        'Bağlı epic',
+        tr('Bağlı epic'),
         'epicId',
         owned('epics')
           .filter((e) => !e.archived)
           .map((e) => [e.id, `${e.code} · ${e.title}`]),
         x.epicId || extra.epicId,
       )}${priority(x.priority)}</div>` +
-      area('Açıklama', 'description', x.description) +
-      area('Kabul kriterleri', 'criteria', x.criteria, true) +
+      area(tr('Açıklama'), 'description', x.description) +
+      area(tr('Kabul kriterleri'), 'criteria', x.criteria, true) +
       (key
-        ? '<p class="help">Tanım veya kabul kriteri değişirse yeni sürüm oluşur; eski test sonuçları geçmişte korunur.</p>'
+        ? `<p class="help">${tr('Tanım veya kabul kriteri değişirse yeni sürüm oluşur; eski test sonuçları geçmişte korunur.')}</p>`
         : '');
   if (kind === 'test')
     body =
-      field('Test başlığı', 'title', x.title) +
+      field(tr('Test başlığı'), 'title', x.title) +
       select(
-        'Bağlı gereksinim',
+        tr('Bağlı gereksinim'),
         'requirementId',
         owned('requirements').map((r) => [r.id, `${r.code} · ${r.title}`]),
         x.requirementId || extra.requirementId,
       ) +
-      area('Ön koşul', 'precondition', x.precondition) +
-      `<div><h3>Sıralı adımlar</h3><p class="help">Her adımın yapılacak işlemini ve beklenen sonucunu belirt.</p></div><div id="step-editors">${(x.steps || [{}]).map(stepEditor).join('')}</div>${btn('+ Adım ekle', 'step-add')}`;
+      area(tr('Ön koşul'), 'precondition', x.precondition) +
+      `<div><h3>${tr('Sıralı adımlar')}</h3><p class="help">${tr('Her adımın yapılacak işlemini ve beklenen sonucunu belirt.')}</p></div><div id="step-editors">${(x.steps || [{}]).map(stepEditor).join('')}</div>${btn(tr('+ Adım ekle'), 'step-add')}`;
   if (kind === 'sprint')
     body =
-      field('Sprint adı', 'name', x.name, 'text', 100) +
-      area('Sprint hedefi', 'goal', x.goal) +
-      `<div class="form-two">${field('Başlangıç', 'start', x.start || new Date().toISOString().slice(0, 10), 'date')}${field('Bitiş', 'end', x.end || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), 'date')}</div>` +
+      field(tr('Sprint adı'), 'name', x.name, 'text', 100) +
+      area(tr('Sprint hedefi'), 'goal', x.goal) +
+      `<div class="form-two">${field(tr('Başlangıç tarihi'), 'start', x.start || new Date().toISOString().slice(0, 10), 'date')}${field(tr('Bitiş'), 'end', x.end || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), 'date')}</div>` +
       select(
-        'Durum',
+        tr('Durum'),
         'state',
         [
-          ['planned', 'Planlandı'],
-          ['active', 'Aktif'],
-          ['completed', 'Tamamlandı'],
+          ['planned', tr('Planlandı')],
+          ['active', tr('Aktif')],
+          ['completed', tr('Tamamlandı')],
         ],
         x.state || 'planned',
       ) +
-      `<label>Sprint kapsamı</label><div class="check-list">${
+      `<label>${tr('Sprint kapsamı')}</label><div class="check-list">${
         owned('requirements')
           .map(
             (r) =>
               `<label class="check-item"><input type="checkbox" name="requirementIds" value="${r.id}" ${x.requirementIds?.includes(r.id) ? 'checked' : ''}><span>${r.code} · ${esc(r.title)}</span></label>`,
           )
-          .join('') || '<p>Önce bir gereksinim oluştur.</p>'
+          .join('') || `<p>${tr('Önce bir gereksinim oluştur.')}</p>`
       }</div>`;
   if (kind === 'run') {
     const ts = owned('tests').filter((t) => !t.archived);
     if (!ts.length) {
-      notify('Önce test senaryosu oluştur.', true);
+      notify(tr('Önce test senaryosu oluştur.'), true);
       return;
     }
     body =
-      '<div class="notice">Bir test yürütme kaydı açılacak. Adımları QA uygular ve sonuçlarını tek tek kaydeder.</div>' +
+      `<div class="notice">${tr('Bir test yürütme kaydı açılacak. Adımları QA uygular ve sonuçlarını tek tek kaydeder.')}</div>` +
       select(
-        'Test senaryosu',
+        tr('Test senaryosu'),
         'testId',
         ts.map((t) => [t.id, `${t.code} · ${t.title}`]),
         extra.testId,
       ) +
       select(
-        'Aktif sprint',
+        tr('Aktif sprint'),
         'sprintId',
         owned('sprints')
           .filter((s) => s.state === 'active')
@@ -1022,8 +1054,8 @@ function openEditor(kind, key = null, extra = {}) {
           )?.id ||
           sprintId,
       ) +
-      `<p class="help">Sonuçlar ${esc(state.user.name)} adına kaydedilecek.</p>` +
-      '<p class="help">Testin bağlı olduğu gereksinim seçilen sprintin kapsamında olmalı.</p>';
+      `<p class="help">${tr('Sonuçlar')} ${esc(state.user.name)}${language === 'en' ? '.' : ' adına kaydedilecek.'}</p>` +
+      `<p class="help">${tr('Testin bağlı olduğu gereksinim seçilen sprintin kapsamında olmalı.')}</p>`;
   }
   $('dialog-body').innerHTML = body;
   $('dialog').showModal();
@@ -1046,8 +1078,8 @@ $('editor').addEventListener('submit', async (e) => {
       render();
       notify(
         editorKind === 'user'
-          ? 'Kullanıcı oluşturuldu. Şimdi projeye rol atayabilirsin.'
-          : 'Üyelik güncellendi.',
+          ? tr('Kullanıcı oluşturuldu. Şimdi projeye rol atayabilirsin.')
+          : tr('Üyelik güncellendi.'),
       );
     } catch (error) {
       $('form-error').textContent = error.message;
@@ -1124,7 +1156,7 @@ document.addEventListener('click', async (e) => {
       mapWide = !mapWide;
       b.closest('.project-tree').classList.toggle('map-wide', mapWide);
       b.setAttribute('aria-pressed', String(mapWide));
-      b.textContent = mapWide ? '↙ Küçült' : '⛶ Tam ekran';
+      b.textContent = mapWide ? tr('↙ Küçült') : tr('⛶ Tam ekran');
       return;
     }
     if (a === 'tree-mode') {
@@ -1296,7 +1328,7 @@ document.addEventListener('click', async (e) => {
         compareCard(find('runs', $('compare-right').value));
     if (a === 'step-add') {
       if (document.querySelectorAll('.editor-step').length >= 30)
-        return notify('En fazla 30 adım eklenebilir.', true);
+        return notify(tr('En fazla 30 adım eklenebilir.'), true);
       $('step-editors').insertAdjacentHTML(
         'beforeend',
         stepEditor({}, document.querySelectorAll('.editor-step').length),
@@ -1306,7 +1338,7 @@ document.addEventListener('click', async (e) => {
       const row = b.closest('.editor-step');
       if (a === 'step-remove') {
         if (document.querySelectorAll('.editor-step').length === 1)
-          return notify('En az bir adım gerekli.', true);
+          return notify(tr('En az bir adım gerekli.'), true);
         row.remove();
       }
       if (a === 'step-up' && row.previousElementSibling)
@@ -1373,6 +1405,21 @@ async function pollChanges() {
     polling = false;
   }
 }
+initLanguage(() => {
+  if (!state) return;
+  // Keep unsaved observations, filters and comparison selections on language change.
+  const fields = [
+    ...$('content').querySelectorAll('input[id]:not([type=file]),textarea[id],select[id]'),
+  ].map((el) => [el.id, el.value]);
+  $('toast').hidden = true;
+  render();
+  for (const [id, value] of fields) if ($(id)) $(id).value = value;
+  if (page === 'compare' && $('comparison-results')) {
+    $('comparison-results').innerHTML = ['compare-left', 'compare-right']
+      .map((id) => compareCard(find('runs', $(id).value)))
+      .join('');
+  }
+});
 try {
   session = await api('/api/auth/me');
   const target = new URLSearchParams(location.search).get('tree');
@@ -1383,7 +1430,7 @@ try {
   await refresh();
   setInterval(pollChanges, 2000);
 } catch (err) {
-  $('content').innerHTML = empty('Sunucuya bağlanılamadı', err.message);
+  $('content').innerHTML = empty(tr('Sunucuya bağlanılamadı'), err.message);
 }
 
 $('logout').addEventListener('click', async () => {
@@ -1398,26 +1445,26 @@ async function loadTeam() {
   teamData = await api('/api/team?projectId=' + encodeURIComponent(projectId || ''));
 }
 function teamView() {
-  if (!teamData) return heading('Ekip', 'Birlikte daha iyi', 'Kullanıcılar yükleniyor…');
-  const roleCards =
-    '<div class="team-intro"><article><strong>Proje yöneticisi</strong><p>Proje, epic, sprint ve ekip üyeliklerini yönetir.</p></article><article><strong>İş analisti</strong><p>Gereksinimleri ve kabul kriterlerini düzenler.</p></article><article><strong>QA analisti</strong><p>Testleri tasarlar, çalıştırır ve sonuçları kaydeder.</p></article></div>';
+  if (!teamData)
+    return heading(tr('Ekip'), tr('Birlikte daha iyi'), tr('Kullanıcılar yükleniyor…'));
+  const roleCards = `<div class="team-intro"><article><strong>${tr('Proje yöneticisi')}</strong><p>${tr('Proje, epic, sprint ve ekip üyeliklerini yönetir.')}</p></article><article><strong>${tr('İş analisti')}</strong><p>${tr('Gereksinimleri ve kabul kriterlerini düzenler.')}</p></article><article><strong>${tr('QA analisti')}</strong><p>${tr('Testleri tasarlar, çalıştırır ve sonuçları kaydeder.')}</p></article></div>`;
   const rows = teamData.members
     .map(
       (u) =>
-        `<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></td><td><span class="role-pill">${esc(roleNames[u.is_admin ? 'admin' : u.role])}</span></td><td>${u.active ? 'Etkin' : 'Devre dışı'}</td></tr>`,
+        `<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></td><td><span class="role-pill">${esc(roleNames()[u.is_admin ? 'admin' : u.role])}</span></td><td>${u.active ? tr('Etkin') : tr('Devre dışı')}</td></tr>`,
     )
     .join('');
   const users = teamData.isAdmin
-    ? `<section class="panel"><div class="panel-heading"><h2>Çalışma alanı kullanıcıları</h2>${btn('Kullanıcı oluştur', 'new-user', '', 'primary')}</div><div class="table-wrap"><table><thead><tr><th>Kullanıcı</th><th>Hesap</th><th></th></tr></thead><tbody>${teamData.users.map((u) => `<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></td><td>${u.active ? 'Etkin' : 'Devre dışı'}</td><td>${u.id === state.user.id ? '<span class="help">Sen</span>' : `<button data-action="user-status" data-id="${u.id}" data-active="${!u.active}" class="small">${u.active ? 'Devre dışı bırak' : 'Etkinleştir'}</button>`}</td></tr>`).join('')}</tbody></table></div></section>`
+    ? `<section class="panel"><div class="panel-heading"><h2>${tr('Çalışma alanı kullanıcıları')}</h2>${btn(tr('Kullanıcı oluştur'), 'new-user', '', 'primary')}</div><div class="table-wrap"><table><thead><tr><th>${tr('Kullanıcı')}</th><th>${tr('Hesap')}</th><th></th></tr></thead><tbody>${teamData.users.map((u) => `<tr><td><strong>${esc(u.name)}</strong><small>${esc(u.email)}</small></td><td>${u.active ? tr('Etkin') : tr('Devre dışı')}</td><td>${u.id === state.user.id ? `<span class="help">${tr('Sen')}</span>` : `<button data-action="user-status" data-id="${u.id}" data-active="${!u.active}" class="small">${u.active ? tr('Devre dışı bırak') : tr('Etkinleştir')}</button>`}</td></tr>`).join('')}</tbody></table></div></section>`
     : '';
   return (
     heading(
-      'İnsanlar ve roller',
-      'Ekip',
-      'Herkes ne yapacağını bilir. Her projenin kendi ekibi ve rolleri vardır.',
+      tr('İnsanlar ve roller'),
+      tr('Ekip'),
+      tr('Herkes ne yapacağını bilir. Her projenin kendi ekibi ve rolleri vardır.'),
     ) +
     roleCards +
-    `<section class="panel"><div class="panel-heading"><h2>${esc(project()?.name || 'Proje seçilmedi')}</h2>${project() && teamData.canManage ? btn('Üye / rol düzenle', 'new-member', '', 'primary') : ''}</div>${rows ? `<div class="table-wrap"><table><thead><tr><th>Ekip üyesi</th><th>Proje rolü</th><th>Hesap</th></tr></thead><tbody>${rows}</tbody></table></div>` : empty('Henüz üye yok', 'Bir kullanıcıyı e-posta adresiyle projeye ekle.')}</section>` +
+    `<section class="panel"><div class="panel-heading"><h2>${esc(project()?.name || tr('Proje seçilmedi'))}</h2>${project() && teamData.canManage ? btn(tr('Üye / rol düzenle'), 'new-member', '', 'primary') : ''}</div>${rows ? `<div class="table-wrap"><table><thead><tr><th>${tr('Ekip üyesi')}</th><th>${tr('Proje rolü')}</th><th>${tr('Hesap')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(tr('Henüz üye yok'), tr('Bir kullanıcıyı e-posta adresiyle projeye ekle.'))}</section>` +
     users
   );
 }
@@ -1425,25 +1472,25 @@ function openTeamEditor(kind) {
   editorKind = kind;
   editorId = null;
   $('form-error').textContent = '';
-  $('dialog-submit').textContent = 'Kaydet';
-  $('dialog-title').textContent = kind === 'user' ? 'Yeni kullanıcı' : 'Proje üyeliği';
+  $('dialog-submit').textContent = tr('Kaydet');
+  $('dialog-title').textContent = kind === 'user' ? tr('Yeni kullanıcı') : tr('Proje üyeliği');
   $('dialog-body').innerHTML =
     kind === 'user'
-      ? field('Ad soyad', 'name', '', 'text', 100) +
-        field('E-posta', 'email', '', 'email', 254) +
-        `<label>İlk şifre<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label><p class="help">En az 12 karakter. Kullanıcı oluşturulduktan sonra bu projeye rol atayabilirsin.</p>`
-      : field('Kullanıcının e-postası', 'email', '', 'email', 254) +
+      ? field(tr('Ad soyad'), 'name', '', 'text', 100) +
+        field(tr('E-posta'), 'email', '', 'email', 254) +
+        `<label>${tr('İlk şifre')}<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label><p class="help">${tr('En az 12 karakter. Kullanıcı oluşturulduktan sonra bu projeye rol atayabilirsin.')}</p>`
+      : field(tr('Kullanıcının e-postası'), 'email', '', 'email', 254) +
         select(
-          'Proje rolü',
+          tr('Proje rolü'),
           'role',
           [
-            ['pm', 'Proje yöneticisi'],
-            ['ba', 'İş analisti'],
-            ['qa', 'QA analisti'],
-            ['remove', 'Projeden çıkar'],
+            ['pm', tr('Proje yöneticisi')],
+            ['ba', tr('İş analisti')],
+            ['qa', tr('QA analisti')],
+            ['remove', tr('Projeden çıkar')],
           ],
           'qa',
         ) +
-        `<p class="help">Mevcut kullanıcıyı ekleyebilir, rolünü değiştirebilir veya projeden çıkarabilirsin.</p>`;
+        `<p class="help">${tr('Mevcut kullanıcıyı ekleyebilir, rolünü değiştirebilir veya projeden çıkarabilirsin.')}</p>`;
   $('dialog').showModal();
 }

@@ -6,6 +6,7 @@
     <title>TestDesk — Gereksinim ve test yönetimi</title>
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/modern.css" />
+    <link rel="stylesheet" href="/language.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
@@ -32,6 +33,10 @@
             ><button class="create-project" data-action="new-project">+ Yeni proje</button>
           </div>
           <div class="top-actions">
+            <div role="group" id="language" aria-label="Dil">
+              <button type="button" lang="tr" aria-label="Türkçe" aria-pressed="true">TR</button>
+              <button type="button" lang="en" aria-label="English" aria-pressed="false">EN</button>
+            </div>
             <span class="role-pill" id="current-role"></span
             ><button class="quiet-help" data-action="coverage">Yardım</button>
           </div>

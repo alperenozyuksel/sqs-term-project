@@ -35,6 +35,8 @@ const files = {
   '/style.css': ['style.css', 'text/css'],
   '/login': ['login.html', 'text/html'],
   '/login.css': ['login.css', 'text/css'],
+  '/i18n.mjs': ['i18n.mjs', 'text/javascript'],
+  '/language.css': ['language.css', 'text/css'],
   '/login.js': ['login.js', 'text/javascript'],
   '/modern.css': ['modern.css', 'text/css'],
 };

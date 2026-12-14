@@ -1,0 +1,70 @@
+#language {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #d7ddeb;
+  border-radius: 10px;
+  background: #eff2fa;
+}
+#language button {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  color: #4f5870;
+  font:
+    600 13px/1.25 'Segoe UI',
+    Arial,
+    sans-serif;
+  background: transparent;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+}
+#language button:hover {
+  background: #e3e7fa;
+}
+#language button[aria-pressed='true'] {
+  color: #fff;
+  background: #3949e7;
+  box-shadow: 0 1px 3px #152f8740;
+}
+#language button:focus-visible {
+  outline: 2px solid #19286f;
+  outline-offset: 2px;
+}
+main section > header + #language {
+  position: absolute;
+  top: clamp(32px, 7vh, 78px);
+  right: 0;
+}
+@media (max-width: 760px) {
+  main section > header + #language {
+    top: 35px;
+  }
+}
+@media (max-width: 360px) {
+  main section > header + #language button {
+    min-width: 32px;
+  }
+}
+.topbar .top-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .topbar .top-actions {
+    gap: 6px;
+  }
+  .top-actions .role-pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

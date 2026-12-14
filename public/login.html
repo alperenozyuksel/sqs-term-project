@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Giriş · TestDesk</title>
     <link rel="stylesheet" href="/login.css" />
+    <link rel="stylesheet" href="/language.css" />
     <script type="module" src="/login.js"></script>
   </head>
   <body>
@@ -17,6 +18,10 @@
             <path d="m12 15 6 6 10-11" fill="none" stroke="white" stroke-width="3.5" /></svg
           >TestDesk
         </header>
+        <div role="group" id="language" aria-label="Dil">
+          <button type="button" lang="tr" aria-label="Türkçe" aria-pressed="true">TR</button>
+          <button type="button" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </div>
         <div class="access">
           <h1 id="login-title">Oturum aç</h1>
           <p id="login-description">Projelerine ve test sonuçlarına eriş.</p>
