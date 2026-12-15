@@ -1,32 +1,36 @@
-# TestDesk — CENG413 dönem projesi
+# TestDesk — CENG413 term project
 
-TestDesk, bir yazılım ekibinin gereksinimlerini, sprintlerini ve manuel testlerini aynı proje ağacında izler. Örneğin bir öğrenciye dördüncü kitap verildiğinde hangi kabul kriterinin ihlal edildiğini, hatayı kimin gözlemlediğini ve sonraki denemede ne olduğunu gösterir. Test uzmanı işlemi hedef sistemde yapar ve gözlemini TestDesk'e kaydeder. TestDesk sonuçları hesaplar ve sprint panosunu günceller.
+TestDesk helps software teams track requirements, sprints, and manual tests in a single project tree. In the library demo, for example, a student borrows a fourth book despite a three-book limit. The team can trace the failure to an acceptance criterion, see who reported it, and compare the result with the next attempt. The tester performs each step in the system under test and records the outcome in TestDesk. TestDesk calculates the test and requirement statuses and updates the sprint board.
 
-[Canlı uygulama](https://ceng413-210212032.okan-uni.atptech.services/) · [GitHub deposu](https://github.com/alperenozyuksel/sqs-term-project) · [Ders slaytı](https://github.com/mehmet-kahraman/okan-uni-ceng413/blob/main/Term%20Project/TermProject.pptx) · [AI kullanım günlüğü](docs/AI-KULLANIM-GUNLUGU.md)
+[Live application](https://ceng413-210212032.okan-uni.atptech.services/) · [GitHub repository](https://github.com/alperenozyuksel/sqs-term-project) · [Course slides](https://github.com/mehmet-kahraman/okan-uni-ceng413/blob/main/Term%20Project/TermProject.pptx) · [AI usage log](docs/AI-KULLANIM-GUNLUGU.md)
 
-**12 Aralık 2026 tarihinde doğrulanan sürüm** — VibeHub `20261212.5`, [uygulama kodu 61e0865](https://github.com/alperenozyuksel/sqs-term-project/commit/61e0865). [GitHub Actions kontrolü](https://github.com/alperenozyuksel/sqs-term-project/actions/runs/49002499872) başarılı. 25 birim testi ve 51 PostgreSQL entegrasyon kontrolü geçti.
+**English interface.** Select **EN** on the sign-in page or in the workspace. Turkish is the default. Your language preference applies to the interface. Project names and user-entered content stay in their original language.
 
-## İnceleme rehberi
+**Verification history.** The [language support update](https://github.com/alperenozyuksel/sqs-term-project/commit/d721e5b) passed [GitHub Actions](https://github.com/alperenozyuksel/sqs-term-project/actions/runs/49311585581) with 28 unit tests and 51 PostgreSQL integration checks. The earlier VibeHub release `20261212.5` ([commit 61e0865](https://github.com/alperenozyuksel/sqs-term-project/commit/61e0865)) passed [CI on December 12, 2026](https://github.com/alperenozyuksel/sqs-term-project/actions/runs/49002499872) with 25 unit tests and 51 integration checks.
 
-| Amaç                                                                   | Belge                                              |
-| ---------------------------------------------------------------------- | -------------------------------------------------- |
-| Ödevin beş özellik grubunu ve teknik kuralları kontrol etmek           | [Kapsam ve kanıtlar](docs/KAPSAM.md)               |
-| Test sonuçlarını, güvenlik taramalarını ve canlı kontrolleri incelemek | [Doğrulama kaydı](docs/DOGRULAMA.md)               |
-| Bir işlemi tarayıcıdan veritabanına kadar takip etmek                  | [Kod ve mimari](docs/KODU-ANLAMA.md)               |
-| AI katkısını, hatalarını ve düzeltmeleri görmek                        | [AI kullanım günlüğü](docs/AI-KULLANIM-GUNLUGU.md) |
-| Başarısız bir testi ve düzeltme sonrasındaki sonucu göstermek          | [Sunum ve demo](docs/SUNUM.md)                     |
+## Review guide
 
-## Canlı demoya erişim
+The supporting documents are in Turkish.
 
-[Oturum açın](https://ceng413-210212032.okan-uni.atptech.services/login) ve **Üniversite Kütüphane Otomasyon Sistemi · Demo** projesini seçin. İlk yönetici oluşturulduğu için herkese açık kayıt kapalıdır. Hesabı olmayan değerlendiriciye proje yöneticisi eşliğinde ekran paylaşımıyla demo yapılabilir. Gerekirse çalışma alanı yöneticisi ayrı bir hesap oluşturup proje rolü atayabilir. Parolalar depoya eklenmez.
+| What to review                                                           | Document                                     |
+| ------------------------------------------------------------------------ | -------------------------------------------- |
+| The five feature groups and engineering requirements in the assignment   | [Scope and evidence](docs/KAPSAM.md)         |
+| Test results, security scans, and live deployment checks                 | [Verification record](docs/DOGRULAMA.md)     |
+| How a request travels from the browser to the database                   | [Code and architecture](docs/KODU-ANLAMA.md) |
+| How AI contributed, what went wrong, and how the issues were fixed       | [AI usage log](docs/AI-KULLANIM-GUNLUGU.md)  |
+| How to demonstrate a failed test and compare it with a successful retest | [Live demo walkthrough](docs/SUNUM.md)       |
 
-Aktarım sırasında 9 epic, 22 gereksinim, 5 sprint, 61 test, 200 adım, 40 çalıştırma ve 1 PNG kanıtı vardı. Son sonuçlar 32 başarılı, 3 başarısız ve 26 bekleyen testti. Bunlar kurgusal kütüphane senaryolarının sonuçlarıdır. TestDesk'in kendi otomatik test sonuçları yukarıda verilmiştir.
+## Access the live demo
 
-## Yerel çalıştırma
+[Sign in](https://ceng413-210212032.okan-uni.atptech.services/login) and select **Üniversite Kütüphane Otomasyon Sistemi · Demo** (University Library Automation System). Public registration closed when the first administrator account was created. Reviewers without an account can ask the project manager for a screen-sharing walkthrough. If individual access is needed, the workspace administrator can create an account and assign a project role. Keep passwords out of the repository.
 
-Git, Node.js 24 ve Docker Compose v2 kurulu olmalıdır. Docker Desktop'ı başlatın. Aşağıdaki komutlar PowerShell içindir. Linux ve macOS üzerinde `npm.cmd` yerine `npm` kullanın.
+At the time of import, the demo contained 9 epics, 22 requirements, 5 sprints, 61 test cases, 200 steps, 40 runs, and one PNG attachment. Of the 61 fictional library test cases, 32 had passed, 3 had failed, and 26 were pending. TestDesk’s own automated checks are listed in the verification history above.
 
-### 1. Depoyu ve ayarları hazırlayın
+## Run locally
+
+Install Git, Node.js 24, and Docker Compose v2. Start Docker Desktop. The commands below use PowerShell. On Linux and macOS, use `npm` and `curl` in place of `npm.cmd` and `curl.exe`.
+
+### 1. Prepare the repository and configuration
 
 ```powershell
 git clone https://github.com/alperenozyuksel/sqs-term-project.git
@@ -34,9 +38,9 @@ Set-Location sqs-term-project
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Depo zaten bilgisayarınızdaysa mevcut proje klasörüne geçin. İlk çalıştırmada `.env` içindeki `POSTGRES_PASSWORD` değerini yerel bir parolayla değiştirin. Halihazırda oluşturulmuş PostgreSQL diski için mevcut parolayı koruyun. Yerel testlerde canlı `DATABASE_URL` kullanmayın.
+If you already have a checkout, open the project directory and skip the clone. Before the first run, set `POSTGRES_PASSWORD` in `.env` to a local password. If the PostgreSQL volume already exists, keep its current password. Never use a production `DATABASE_URL` for local tests.
 
-### 2. PostgreSQL ve Node.js'i başlatın
+### 2. Start PostgreSQL and Node.js
 
 ```powershell
 npm.cmd ci
@@ -45,69 +49,73 @@ npm.cmd run db:init
 npm.cmd start
 ```
 
-[Yerel giriş sayfasını](http://127.0.0.1:3000/login) açın. Boş veritabanında ilk yönetici hesabını oluşturun. `npm.cmd start` terminali açık tutar. İkinci bir PowerShell penceresinde iki adresi kontrol edin.
+Open the [local sign-in page](http://127.0.0.1:3000/login). If the database is empty, create the first administrator account. Leave `npm.cmd start` running and check both endpoints in a second PowerShell window.
 
 ```powershell
 curl.exe -i http://127.0.0.1:3000/healthz
 curl.exe -i http://127.0.0.1:3000/readyz
 ```
 
-İkisinden de HTTP 200 beklenir. `/readyz` 503 dönerse `docker compose ps` ile veritabanını, ardından bağlantı ayarlarını kontrol edin.
+Both endpoints should return HTTP 200. If `/readyz` returns 503, check the database with `docker compose ps`, then verify the connection settings.
 
-### 3. İsteğe bağlı olarak uygulamayı Docker'da çalıştırın
+### 3. Run the application in Docker (optional)
 
-İlk hesabı yukarıdaki yerel Node.js adımında oluşturun. Compose uygulaması üretim modunda çalışır ve boş veritabanında ilk kaydı varsayılan olarak açmaz. Node.js sürecini Ctrl+C ile durdurduktan sonra aynı yerel veritabanını kullanan uygulamayı başlatın.
+Create the first account using the local Node.js process above. The Compose application runs in production mode, which disables first-time registration by default. Stop the Node.js process with Ctrl+C, then start the application container against the same local database.
 
 ```powershell
 docker compose --profile app up -d --build --wait app
 ```
 
-[Docker giriş ekranında](http://127.0.0.1:3001/login) aynı hesapla oturum açın. Durdurmak için `docker compose --profile app stop` kullanın. Veritabanı `postgres_data` biriminde kalır. `down -v` bu veriyi siler.
+Use the same account on the [Docker sign-in page](http://127.0.0.1:3001/login). To stop the services, run `docker compose --profile app stop`. The database persists in the `postgres_data` volume. **Running `down -v` deletes that data.**
 
-### İsteğe bağlı yerel örnek
+### Load sample data locally (optional)
 
-Tek aktif yöneticisi olan ayrı bir geliştirme veritabanında `node --env-file=.env scripts/library-demo.mjs` komutu başlangıç örneğini ve dört demo hesabını oluşturur. Yerel betik 37 çalıştırma üretir. Canlıya aktarılan veride sonradan yapılan üç deneme ve bir ekran görüntüsü de bulunur. Betik yerel hesabın `Documents` klasöründe özel bir parola dosyası oluşturur. Bu dosyayı paylaşmayın veya depoya eklemeyin. Aynı adlı proje varsa betik yeniden eklemez.
+Use a separate development database with a single active administrator. Run `node --env-file=.env scripts/library-demo.mjs` to create the sample project and four demo accounts. The local script creates 37 runs. The live import includes three additional runs and one screenshot.
 
-## Kullanım
+The script writes a private password file to the local user’s `Documents` directory. Never share or commit this file. If a project with the same name already exists, the script skips it.
 
-1. Üst çubuktan proje oluşturun veya seçin. Ana ekranda sprint ya da epic ağacını kullanın. Kartlar ayrıntıları, üstteki sayılar liste ekranlarını açar.
-2. **Proje ve epicler** bölümünde öncelikli bir epic oluşturun.
-3. **Gereksinimler** bölümünde epic, açıklama ve kabul kriterlerini girin.
-4. **Test senaryoları** bölümünde gereksinimi seçip sıralı adım/beklenen sonuçları yazın. Adımları yukarı/aşağı taşıyabilir, testi kopyalayabilirsiniz.
-5. **Sprintler** bölümünde tarihleri, kapsamı ve Aktif durumunu seçin.
-6. Testi çalıştırın. Her adım için Başarılı/Başarısız ve gözlenen sonucu kaydedin.
-7. **Sprint panosu** değişikliği gösterir. Diğer pencereler yaklaşık iki saniyede yenilenir.
-8. Çalıştırmayı tamamlayarak geçmişi kilitleyin. Yeniden test, ayrı kayıt oluşturur. Geçmişte iki çalıştırmayı karşılaştırabilirsiniz.
+## Workflow
 
-## Test kanıtları
+1. Create or select a project in the top bar. Group the project tree by sprint or epic. Select a card for details or a count above the tree to open the corresponding list.
+2. In **Project and epics**, create an epic and set its priority.
+3. In **Requirements**, select the parent epic and enter the description and acceptance criteria.
+4. In **Test cases**, link a test to a requirement. Add the steps in order and specify the expected result for each one. You can reorder steps or copy a test case.
+5. In **Sprints**, set the dates, select the requirements in scope, and set the status to **Active**.
+6. Start a test run. Mark each step **Passed** or **Failed** and record the actual result.
+7. Check the **Sprint board**. Other visible board windows check for changes about every two seconds.
+8. Select **Finish run** to lock the record. A retest creates a separate run. In **History**, compare two completed runs of the same test.
 
-QA analisti veya yönetici, açık çalıştırmanın her adımına en fazla üç dosya ekleyebilir. PNG, JPEG, PDF ve UTF-8 TXT kabul edilir. Her dosya en fazla 5 MiB olabilir. Seçimle yükleme başlar. Sunucu dosya adını, türünü, boyutunu ve biçime göre imzasını veya metin kodlamasını denetler. Bu kontroller antivirüs taraması yapmaz. Proje üyeleri ve yönetici kanıtı çalıştırma ayrıntısından indirebilir. Tamamlanan çalıştırmalara dosya eklenemez.
+## Test evidence
 
-## Durum kuralları
+A QA analyst or administrator can attach up to three files per step while a run is open. TestDesk accepts PNG, JPEG, PDF, and UTF-8 TXT files up to 5 MiB each. Uploads start when you select a file.
 
-- Tek başarısız adım testi başarısız yapar. Tüm adımlar geçtiğinde test başarılı olur.
-- Bir gereksinimin güncel testlerinden herhangi biri başarısızsa gereksinim başarısız olur. Hepsi başarılıysa doğrulanır. Hiç testi yoksa veya başarısızlık olmadan eksik sonuç kaldıysa bekler.
-- Hesaplama seçili sprintte güncel test ve gereksinim sürümleriyle eşleşen son denemeyi kullanır. Kabul kriteri veya adımlar değişince yeniden test gerekir.
-- **Çalıştırmayı tamamla** kaydı değişikliğe kapatır. Açık çalıştırma varken sprint kapatılamaz veya kapsam daraltılamaz.
+The server checks the file name, type, size, and either the file signature or text encoding, depending on the format. These checks do not include antivirus scanning. Project members and administrators can download evidence from the run details. Completed runs no longer accept attachments.
 
-## İlk giriş ve ekip
+## Status rules
 
-1. Boş yerel veritabanında ad, e-posta ve 12–128 karakterlik bir şifreyle ilk yönetici hesabını oluşturun.
-2. Proje oluşturun. **Ekip** ekranındaki **Kullanıcı oluştur** ile ekip arkadaşınızın hesabını açın. **Üye / rol düzenle** ile hesaba bu proje için rol atayın.
-3. Kullanıcılar kendi hesaplarıyla giriş yapar. Her proje için farklı roller atanabilir. Üyeliği kaldırmak ilgili projeye erişimi keser. Bir hesabı devre dışı bırakmak açık oturumlarını da iptal eder.
+- A single failed step fails the test. The test passes as soon as all steps pass.
+- A requirement fails if any current test fails. It is verified when it has at least one test and all current tests pass. It remains pending if there are no tests or if results are incomplete and none have failed.
+- For each test, TestDesk uses the latest run in the selected sprint that matches the current versions of both the test and the requirement. Changes to acceptance criteria or test steps require a retest.
+- **Finish run** locks the record. An open run prevents the team from closing the sprint or removing the associated requirement from its scope.
 
-| Rol                      | Yapabildiği işlemler                                                            |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| Çalışma alanı yöneticisi | Kullanıcıları ve tüm projeleri yönetir.                                         |
-| Proje yöneticisi (PM)    | Proje oluşturur. Kendi projesinde epic, sprint ve üyelikleri yönetir.           |
-| İş analisti (BA)         | Projesindeki gereksinimleri ve kabul kriterlerini düzenler.                     |
-| Test uzmanı (QA)         | Projesindeki test senaryolarını, adımları, çalıştırmaları ve kanıtları yönetir. |
+## First sign-in and team access
 
-Sunucu her yazmada yetki kontrolü yapar. Testi çalıştıran kişinin adını oturumdan alır. TestDesk kendi giriş sistemini kullanır. E-posta daveti, parola sıfırlama, SSO ve çok faktörlü kimlik doğrulama uygulamada yoktur. İlk parolayı güvenli bir kanaldan iletin.
+1. On an empty local database, create the first administrator account with a name, email address, and a password of 12–128 characters.
+2. Create a project. Open **Team** and select **Create user** to add a teammate. Use **Manage members and roles** to assign a role for this project.
+3. Each user signs in with their own account and can hold different roles across projects. Removing a membership revokes access to that project. Deactivating an account also revokes its active sessions.
 
-## Kontroller
+| Role                    | Permissions                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| Workspace administrator | Manages users and all projects.                                                 |
+| Project manager (PM)    | Creates projects and manages epics, sprints, and memberships in their projects. |
+| Business analyst (BA)   | Edits requirements and acceptance criteria in assigned projects.                |
+| QA analyst (QA)         | Manages test cases, steps, runs, and evidence in assigned projects.             |
 
-Yerel PostgreSQL çalışırken proje klasöründe aşağıdaki komutları çalıştırın.
+The server checks permissions on every write and identifies the tester from the signed-in session. TestDesk uses its own sign-in system. It does not support email invitations, password resets, single sign-on, or multi-factor authentication. Share initial passwords through a secure channel.
+
+## Automated checks
+
+With local PostgreSQL running, execute these commands from the project directory.
 
 ```powershell
 npm.cmd run check
@@ -117,31 +125,31 @@ npm.cmd run security
 npm.cmd audit --audit-level=high
 ```
 
-Entegrasyon betiği `sqs_test_` ön ekli geçici PostgreSQL şeması oluşturur ve sonunda siler. Varsayılan 4313 ve 4314 portları boş olmalıdır. `TEST_PORT` ile ilk portu değiştirebilirsiniz. [CI iş akışı](.github/workflows/ci.yml) bu kontrolleri ve Docker imajının oluşturulmasını içerir.
+The integration script creates a temporary PostgreSQL schema with the prefix `sqs_test_` and drops it during cleanup. Ports 4313 and 4314 must be free by default. Set `TEST_PORT` to change the first port. The [CI workflow](.github/workflows/ci.yml) runs these checks and builds the Docker image.
 
-## Ortam ve dağıtım
+## Configuration and deployment
 
-| Ayar                                                                                  | Kullanım                                                                                                      |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                                        | VibeHub'ın bağlı PostgreSQL hizmetinden sağlanır. Tanımlıysa tekil bağlantı ayarlarına göre önceliklidir.     |
-| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Yerel veritabanı ayarları. Node.js ana makinede `127.0.0.1`, Compose ağında `db` kullanır.                    |
-| `HOST`, `PORT`                                                                        | Yerel Node.js varsayılanı `127.0.0.1:3000`. İmaj içinde `0.0.0.0:3000` kullanılır.                            |
-| `DB_POOL_SIZE`                                                                        | Süreç başına bağlantı havuzu üst sınırı. Varsayılan değer 5.                                                  |
-| `PUBLIC_ORIGIN`                                                                       | Canlı HTTPS adresi, sonunda eğik çizgi olmadan. Tarayıcıdan gelen yazma isteklerinin kaynağıyla eşleşmelidir. |
-| `SETUP_CODE_SHA256`                                                                   | Yeni üretim ortamında ilk yönetici kurulum kodunun SHA-256 özeti. Gizli değişken olarak tanımlanır.           |
+| Setting                                                                               | Purpose                                                                                                                                 |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                        | VibeHub provides the connection URL through the linked PostgreSQL service. It takes precedence over the individual connection settings. |
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Local database settings. Node.js uses `127.0.0.1` on the host and `db` on the Compose network.                                          |
+| `HOST`, `PORT`                                                                        | The local Node.js process defaults to `127.0.0.1:3000`. The container uses `0.0.0.0:3000`.                                              |
+| `DB_POOL_SIZE`                                                                        | Maximum database connections per process. Defaults to 5.                                                                                |
+| `PUBLIC_ORIGIN`                                                                       | Public HTTPS URL without a trailing slash. It must match the origin of browser write requests.                                          |
+| `SETUP_CODE_SHA256`                                                                   | SHA-256 digest of the first administrator setup code for a new production environment. Store it as a secret environment variable.       |
 
-Yeni bir üretim ortamında HTTPS adresini ayarlayın. Kriptografik olarak rastgele 32 baytlık bir kod oluşturun. Kodun forma girilecek metin biçiminin SHA-256 özetini 64 küçük onaltılık karakter olarak kaydedin. İlk kayıt formunda kodun kendisi kullanılır. İlk hesaptan sonra form kapanır ve özet kaldırılabilir. Mevcut canlı ortamda kurulum tamamlandı.
+For a new production environment, configure the HTTPS origin and generate a cryptographically random 32-byte setup code. Hash the exact text you will enter in the setup form with SHA-256. Store the digest as 64 lowercase hexadecimal characters in `SETUP_CODE_SHA256`. Enter the original code in the form. Once the first account exists, the form closes and you can remove the digest. The live instance has already completed setup.
 
-VibeHub, `main` dalındaki [Dockerfile](Dockerfile) ile imajı oluşturur. Başarılı imajı dağıtmadan önce güvenlik taramalarını gözden geçirin. Dağıtımdan sonra [canlılık](https://ceng413-210212032.okan-uni.atptech.services/healthz) ve [veritabanı hazırlığı](https://ceng413-210212032.okan-uni.atptech.services/readyz) için HTTP 200 beklenir. [Canlı kaynak sınırları ve sürüm sonuçları](docs/DOGRULAMA.md) ayrıca kaydedilmiştir.
+VibeHub builds the image from the [Dockerfile](Dockerfile) on `main`. Review the security scan results before deploying a successful build. After deployment, confirm that both [liveness](https://ceng413-210212032.okan-uni.atptech.services/healthz) and [database readiness](https://ceng413-210212032.okan-uni.atptech.services/readyz) return HTTP 200. The [verification record](docs/DOGRULAMA.md) documents production resource limits and release checks.
 
-### Kütüphane verisinin aktarımı
+### Import the library demo
 
-[İçe aktarma modülü](library-import.mjs) başlangıçta isteğe bağlı `/config/library.json.gz` dosyasını okur. Yalnızca güvenilir bir paketi VibeHub'ın hassas dosya seçeneğiyle salt okunur bağlayın. Paket Git deposunda yer almaz. Normal çalışma için gerekli değildir.
+At startup, the [import module](library-import.mjs) looks for an optional file at `/config/library.json.gz`. Only mount a trusted package as a read-only sensitive file in VibeHub. Keep the package out of Git. The application runs without it.
 
-Aktarımın başlaması için hiç proje bulunmamalı ve tek kullanıcı aktif yönetici olmalıdır. Proje, üyeler, roller, geçmiş ve PNG kanıtı tek PostgreSQL işlemiyle kaydedilir. Yönetici korunur. Sonraki açılışlarda proje varsa aktarım atlanır. Doğrulamadan sonra dosya bağlantısı kaldırılabilir. Eski uygulama sürümüne dönmek veritabanındaki kayıtları geri almaz.
+The import runs only when there are no projects and the only user is an active administrator. A single PostgreSQL transaction saves the project, team members, roles, history, and PNG evidence while preserving the administrator account. Subsequent startups skip the import if a project exists. You can remove the file mount after verification. Rolling back the application version leaves the imported database records in place.
 
-## Teknik kaynaklar
+## Technical references
 
-- [PostgreSQL parametreli sorgular](https://node-postgres.com/features/queries) ve [işlemler](https://node-postgres.com/features/transactions)
-- [OWASP parola saklama](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) ve [oturum yönetimi](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
-- [Node.js Docker rehberi](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md)
+- [Parameterized PostgreSQL queries](https://node-postgres.com/features/queries) and [transactions](https://node-postgres.com/features/transactions)
+- [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- [Node.js Docker best practices](https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md)
